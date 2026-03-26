@@ -1,5 +1,7 @@
 'use client'
 
+export const dynamic = 'force-dynamic'
+
 import Link from 'next/link'
 import { Navbar, Footer } from '../components/shared'
 import { Button, Card } from '../components/ui'

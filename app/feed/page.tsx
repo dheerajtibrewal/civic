@@ -1,5 +1,7 @@
 'use client'
 
+export const dynamic = 'force-dynamic'
+
 import { useState, useMemo } from 'react'
 import { useRealtimeIssues } from '@/hooks/useRealtimeIssues'
 import { IssueCard } from '@/app/components/ui/IssueCard'
