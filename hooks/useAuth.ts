@@ -9,9 +9,10 @@ export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const router = useRouter()
-  const client = createClient()
 
   useEffect(() => {
+    const client = createClient()
+
     // Get initial user session
     client.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
@@ -27,7 +28,7 @@ export function useAuth() {
     })
 
     return () => subscription?.unsubscribe()
-  }, [client])
+  }, [])
 
   const requireAuth = () => {
     if (!loading && !user) {
