@@ -4,12 +4,13 @@ export const dynamic = 'force-dynamic'
 
 import React, { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
+import nextDynamic from 'next/dynamic'
 import { useRealtimeIssue } from '@/hooks/useRealtimeIssue'
 import { createClient } from '@/lib/supabase/client'
 import { Navbar, Footer } from '../../components/shared'
 import { BackButton } from '../../components/ui'
 
-const LocationMap = dynamic(() => import('../../components/ui/LocationMap'), {
+const LocationMap = nextDynamic(() => import('../../components/ui/LocationMap'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center bg-surface-container">
