@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicPulse | Report an Issue</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error": "#ba1a1a",
+              "surface-container-lowest": "#ffffff",
+              "secondary-fixed-dim": "#afcbd8",
+              "surface-tint": "#095fae",
+              "surface": "#f8f9fb",
+              "on-primary-fixed": "#001c3b",
+              "outline": "#727781",
+              "on-error-container": "#93000a",
+              "tertiary-fixed-dim": "#ffb68b",
+              "primary": "#003364",
+              "primary-fixed": "#d5e3ff",
+              "surface-container": "#eceef0",
+              "secondary": "#48626e",
+              "on-surface-variant": "#424750",
+              "on-tertiary-container": "#ffa46a",
+              "inverse-surface": "#2d3133",
+              "surface-bright": "#f8f9fb",
+              "tertiary-fixed": "#ffdbc8",
+              "on-primary-fixed-variant": "#004786",
+              "on-primary": "#ffffff",
+              "surface-container-high": "#e6e8ea",
+              "on-secondary-container": "#4e6874",
+              "surface-container-highest": "#e0e3e5",
+              "tertiary": "#572500",
+              "on-tertiary-fixed-variant": "#753400",
+              "background": "#f8f9fb",
+              "on-error": "#ffffff",
+              "on-primary-container": "#8ebbff",
+              "inverse-on-surface": "#eff1f3",
+              "tertiary-container": "#793701",
+              "primary-fixed-dim": "#a6c8ff",
+              "on-tertiary": "#ffffff",
+              "primary-container": "#004a8c",
+              "secondary-fixed": "#cbe7f5",
+              "surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6",
+              "on-secondary": "#ffffff",
+              "surface-dim": "#d8dadc",
+              "on-surface": "#191c1e",
+              "on-background": "#191c1e",
+              "inverse-primary": "#a6c8ff",
+              "surface-container-low": "#f2f4f6",
+              "on-secondary-fixed": "#021f29",
+              "on-tertiary-fixed": "#321300",
+              "secondary-container": "#cbe7f5",
+              "outline-variant": "#c2c6d1",
+              "on-secondary-fixed-variant": "#304a55"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 glass-header shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+<div class="flex justify-between items-center w-full px-8 h-16 max-w-none mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-extrabold text-blue-900 tracking-tighter font-headline">CivicPulse</span>
+<div class="hidden md:flex gap-6">
+<a class="text-slate-500 font-medium hover:text-blue-700 transition-all duration-300" href="#">Dashboard</a>
+<a class="text-blue-800 font-bold border-b-2 border-blue-800 pb-1 transition-all duration-300" href="#">Reports</a>
+<a class="text-slate-500 font-medium hover:text-blue-700 transition-all duration-300" href="#">Community</a>
+<a class="text-slate-500 font-medium hover:text-blue-700 transition-all duration-300" href="#">About</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-600 hover:bg-surface-container-high rounded-full transition-transform active:scale-90">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-slate-600 hover:bg-surface-container-high rounded-full transition-transform active:scale-90">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</div>
+</nav>
+<main class="pt-24 pb-20 px-4 md:px-8 max-w-5xl mx-auto">
+<!-- Header & Progress -->
+<header class="mb-12 text-center md:text-left flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+<div>
+<h1 class="font-headline font-extrabold text-4xl text-on-surface tracking-tight mb-2">Report an Issue</h1>
+<p class="text-on-surface-variant max-w-md">Your contribution helps us build a better city. Follow the steps below to notify the relevant departments.</p>
+</div>
+<div class="flex items-center gap-4 bg-surface-container-low p-4 rounded-xl">
+<div class="relative w-16 h-16">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-secondary-container" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-width="6"></circle>
+<circle class="text-primary" cx="32" cy="32" fill="transparent" r="28" stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="117" stroke-width="6"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-headline font-bold text-sm">33%</span>
+</div>
+</div>
+<div class="text-left">
+<p class="text-xs font-bold uppercase tracking-wider text-secondary">Step 1 of 3</p>
+<p class="font-bold text-on-surface">Evidence Upload</p>
+</div>
+</div>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Form Section -->
+<div class="lg:col-span-8 space-y-8">
+<!-- Step 1: Upload -->
+<section class="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+<div class="flex items-center gap-3 mb-6">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm">1</span>
+<h2 class="font-headline font-bold text-xl">Upload Photo or Video</h2>
+</div>
+<div class="border-2 border-dashed border-outline-variant bg-surface-container-low rounded-xl p-12 text-center group hover:border-primary transition-colors cursor-pointer">
+<div class="mb-4">
+<span class="material-symbols-outlined text-5xl text-outline group-hover:text-primary transition-colors">cloud_upload</span>
+</div>
+<p class="font-headline font-bold text-lg mb-1">Drag and drop files here</p>
+<p class="text-on-surface-variant text-sm mb-6">High resolution JPEG or MP4 preferred. Max 25MB.</p>
+<button class="px-6 py-2.5 bg-surface-container-high text-on-surface font-bold rounded-lg hover:bg-surface-container-highest transition-transform active:scale-95">Browse Files</button>
+</div>
+<div class="mt-6 flex gap-4 overflow-x-auto pb-2">
+<div class="relative min-w-[100px] h-24 rounded-lg bg-surface-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Pothole in the middle of a city street" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ-GEDgipjm-ALQcxflUCEvvcjd6A31SBMogk8BY6u_NQpXZU4g2_fly3GGi-EhDupOVjZhmMwCW5HT_WYdIo8W2GSFCZKvLL4ubNfWeC49e0z3sS4Z6WmWzCS5Kn6Vhpm3pBRL1XnXiJQijIKhwf_Bj4PisZWPyy0BR2yXtpG5V7P2i5skfIONpVqJ9K2yeUgk4gr_R-XkZxrddQdIgO1TJ2-rKNDvfdtxv6IEKqEX24HNXIWCK6Knnrrk5-PSGmXf7BaDvRTZ1w"/>
+<button class="absolute top-1 right-1 bg-on-surface/80 text-surface p-1 rounded-full text-xs">
+<span class="material-symbols-outlined text-sm">close</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Step 2: Location -->
+<section class="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+<div class="flex items-center gap-3 mb-6">
+<span class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold text-sm">2</span>
+<h2 class="font-headline font-bold text-xl">Add Location</h2>
+</div>
+<div class="relative rounded-xl overflow-hidden h-[300px] mb-4 bg-surface-container">
+<img class="w-full h-full object-cover opacity-80" data-alt="Stylized city map with a blue location pin" data-location="New York" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDP-FT8wiXtLvK_IzxEIKSJ-nc2Ru-ZRFtUQVh3G6wrf8PC_ORyRbmHwEihPCgN78Fa9XMqIoz0WiExlCe8Ft3gu2lvUyGHaynO-FH8PdDkWF_ODybpbVKwWf0I-L4UY-sbsAlih0tsmAphf-ApEeaAN1fZXYayaGpWr57bPxzAKEWENnubj0go5gXtDKkMVI50lZNvk_Vpj35fQ-2YBgVxS7XMqyGO_JBR7uZq1IZJzNy3S0ltF4WIRE1Ou21zjawEVPpY_Cigaw4"/>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-5xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+<div class="absolute bottom-4 left-4 right-4 bg-surface-container-lowest/90 backdrop-blur-md p-4 rounded-lg flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">my_location</span>
+<span class="text-sm font-medium">Detecting your current location...</span>
+</div>
+</div>
+<div class="relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="Enter address manually" type="text"/>
+</div>
+</section>
+<!-- Step 3: Description -->
+<section class="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+<div class="flex items-center gap-3 mb-6">
+<span class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold text-sm">3</span>
+<h2 class="font-headline font-bold text-xl">Describe the Issue</h2>
+</div>
+<div class="space-y-6">
+<div>
+<label class="block text-sm font-bold text-on-surface-variant mb-2 ml-1">Category</label>
+<select class="w-full p-3 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all appearance-none cursor-pointer">
+<option>Road Maintenance (Potholes, Signage)</option>
+<option>Sanitation &amp; Waste</option>
+<option>Public Safety</option>
+<option>Parks &amp; Recreation</option>
+<option>Graffiti &amp; Vandalism</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-bold text-on-surface-variant mb-2 ml-1">Detailed Description</label>
+<textarea class="w-full p-4 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all resize-none" placeholder="Please provide specifics like urgency or potential hazards..." rows="4"></textarea>
+</div>
+</div>
+</section>
+<!-- Submit Action -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-6 py-6 border-t border-outline-variant/15">
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary">visibility</span>
+<span class="text-sm">This report will be public and trackable by the community.</span>
+</div>
+<button class="w-full md:w-auto px-10 py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-extrabold text-lg rounded-xl shadow-lg hover:shadow-primary/20 transition-all active:scale-95 flex items-center justify-center gap-3">
+                        Submit &amp; Notify Departments
+                        <span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+<!-- Sidebar Info -->
+<aside class="lg:col-span-4 space-y-6">
+<div class="bg-surface-container-low p-6 rounded-xl space-y-4">
+<h3 class="font-headline font-bold text-lg text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">info</span>
+                        Why report?
+                    </h3>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+                        CivicPulse connects you directly to the municipal team responsible for your neighborhood. Reporting issues leads to:
+                    </p>
+<ul class="space-y-3">
+<li class="flex items-start gap-3 text-sm">
+<span class="material-symbols-outlined text-secondary text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Faster response times from city crews</span>
+</li>
+<li class="flex items-start gap-3 text-sm">
+<span class="material-symbols-outlined text-secondary text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Transparent tracking of public funds</span>
+</li>
+<li class="flex items-start gap-3 text-sm">
+<span class="material-symbols-outlined text-secondary text-sm mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Increased safety for all citizens</span>
+</li>
+</ul>
+</div>
+<div class="bg-tertiary-fixed text-on-tertiary-fixed p-6 rounded-xl">
+<h3 class="font-headline font-bold text-lg mb-2">Recent Success</h3>
+<p class="text-sm opacity-90 mb-4">A pothole reported on 5th Ave was repaired in just 14 hours thanks to community feedback.</p>
+<div class="flex items-center gap-2">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border-2 border-tertiary-fixed bg-surface-container"></div>
+<div class="w-8 h-8 rounded-full border-2 border-tertiary-fixed bg-surface-container-high"></div>
+<div class="w-8 h-8 rounded-full border-2 border-tertiary-fixed bg-surface-container-highest"></div>
+</div>
+<span class="text-xs font-bold">128 citizens fixed this today</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-slate-50 border-t border-slate-200">
+<div class="flex flex-col md:flex-row justify-between items-center py-12 px-8 w-full max-w-7xl mx-auto">
+<div class="mb-6 md:mb-0">
+<span class="font-manrope font-bold text-blue-900 text-xl">CivicPulse</span>
+<p class="font-inter text-sm text-slate-600 mt-2">© 2024 CivicPulse. The Digital Town Hall.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-6">
+<a class="text-slate-500 hover:text-blue-600 text-sm transition-colors" href="#">Privacy Policy</a>
+<a class="text-slate-500 hover:text-blue-600 text-sm transition-colors" href="#">Terms of Service</a>
+<a class="text-slate-500 hover:text-blue-600 text-sm transition-colors" href="#">Accessibility</a>
+<a class="text-slate-500 hover:text-blue-600 text-sm transition-colors" href="#">Contact Support</a>
+</div>
+</div>
+</footer>
+</body></html>

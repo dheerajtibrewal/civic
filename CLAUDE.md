@@ -1,0 +1,318 @@
+# Civic — AI Agent Memory & Project Reference
+
+> **Read this at the start of every session. It contains everything you need to know.**
+
+---
+
+## Project Overview
+
+| Field | Value |
+|-------|-------|
+| **Name** | Civic |
+| **Type** | Citizen civic issue reporting platform |
+| **Stack** | Next.js 14 (App Router) · Tailwind CSS · Supabase · PostGIS · pgvector |
+| **Hosting** | Vercel (frontend) · Supabase (backend) |
+| **Design Theme** | "Civic Elegance — The Digital Town Hall" |
+| **Primary Color** | `#003364` Navy Blue |
+| **Dev URL** | `localhost:3000` (`npm run dev`) |
+| **Stitch Design ID** | `6727449776161215044` |
+
+---
+
+## Current Status — What Is Working
+
+### Authentication ✅
+- Email/password registration and login — **fully working**
+- Google OAuth — **fully working** (configured in Supabase dashboard)
+- Auth tokens persist to cookies with `Path=/` and `SameSite=Lax`
+- `on_auth_user_created` trigger auto-creates a `profiles` row on signup
+- Middleware protects routes — unauthenticated users redirect to `/auth/login`
+- Login redirects to `/my-reports` after success
+- OAuth errors are caught and shown as user-friendly messages on the login page
+
+### Database ✅
+- Migration file: `supabase/migrations/complete_migration.sql` — **executed in Supabase**
+- Fix file: `supabase/migrations/fix_auth_trigger.sql` — **executed in Supabase** (fault-tolerant trigger)
+- All tables exist and are live
+
+### Pages & Routes ✅
+
+| Route | Status | Data Source |
+|-------|--------|-------------|
+| `/` | ✅ Working | Static stats + **Recharts analytics from real Supabase data** |
+| `/feed` | ✅ Working | **Real Supabase data** — Realtime + filters + upvote |
+| `/report` | ✅ Working | **Fully wired to Supabase** — map, submit saves to DB, redirects to tracking |
+| `/tracking/[id]` | ✅ Working | **Real Supabase data** — title, status, timeline, map |
+| `/my-reports` | ✅ Working | **Real Supabase data** (live) |
+| `/my-profile` | ✅ Working | **Real Supabase data** (live) |
+| `/auth/login` | ✅ Working | Supabase Auth |
+| `/auth/register` | ✅ Working | Supabase Auth |
+| `/about` | ✅ Working | Static content |
+
+### Navbar ✅
+- Responsive across all screen sizes
+- **Mobile** (< 768px): Hamburger menu (☰) with all nav links + user section
+- **Tablet** (768–1023px): Nav links visible + "Report" button (short label)
+- **Desktop** (1024px+): Full nav + "Report an Issue" button + user name
+- Shows user avatar (Google photo or initials), name, dropdown menu when logged in
+- Shows Sign In / Sign Up buttons when logged out
+
+### My Reports Page (`/my-reports`) ✅
+- Fetches real user data from Supabase
+- Shows actual name (from Google metadata or registration)
+- Shows Google profile picture if signed in with Google
+- Stats (reports count, active, resolved) calculated from real issues
+- Impact score from `profiles.reputation_score`
+- Activity list shows real issues submitted by user
+- Empty state with CTA if no reports yet
+
+### My Profile Page (`/my-profile`) ✅
+- Protected route (redirects to login if not authenticated)
+- Shows Google avatar if available
+- Auto-creates profile row if missing (handles Google OAuth users with no profile row)
+- Uses `.maybeSingle()` — no 406 errors
+- Edit name and bio with save/cancel
+- Stats: Issues Reported, Reputation Score, Member Since
+
+---
+
+## Database Schema
+
+### Tables (all in `public` schema)
+
+| Table | Purpose |
+|-------|---------|
+| `profiles` | User profiles (extends `auth.users`) |
+| `issues` | Civic issues reported by citizens |
+| `reports` | Individual reports linked to issues |
+| `categories` | Issue categories (5 seeded) |
+| `wards` | Administrative divisions (2 seeded) |
+| `upvotes` | User upvotes on issues |
+| `media` | File attachments for issues/reports |
+| `timeline_events` | Status change history per issue |
+| `escalations` | Issue escalation records |
+| `notifications` | User notifications |
+
+### Key Columns — Issues Table
+```
+id UUID, title TEXT, description TEXT,
+location GEOMETRY(POINT,4326), ward_id INT, category_id INT,
+status TEXT (open|in_progress|resolved|closed),
+priority_level TEXT (low|medium|high|emergency),
+impact_score INT, submitted_by UUID → profiles.id,
+is_anonymous BOOLEAN DEFAULT false,
+created_at TIMESTAMPTZ
+```
+
+### Key Columns — Profiles Table
+```
+id UUID → auth.users.id,
+display_name TEXT, avatar_url TEXT, bio TEXT,
+reputation_score INT, issues_created INT,
+upvotes_received INT, created_at TIMESTAMPTZ
+```
+
+### Active Triggers
+- `on_auth_user_created` — creates `profiles` row on new user signup (fault-tolerant with `EXCEPTION WHEN OTHERS THEN`)
+- `upvote_impact_trigger` — updates `impact_score` when upvotes change
+- `location_ward_trigger` — auto-assigns `ward_id` from geometry
+- `status_change_trigger` — logs to `timeline_events` on status change
+
+### Seeded Data
+- **5 categories**: Road Maintenance, Sanitation & Waste, Public Safety, Parks & Recreation, Graffiti & Vandalism
+- **2 wards**: Downtown, Harbor
+- **6 test issues** with UUIDs (see `complete_migration.sql`)
+
+---
+
+## Tech Stack & Key Files
+
+### Supabase Clients
+- `lib/supabase/client.ts` — Browser client with cookie persistence (`Path=/`, `SameSite=Lax`)
+- `lib/supabase/server.ts` — Server client for API routes and middleware
+- `lib/supabase/auth.ts` — Auth helpers (`signOut`, etc.)
+- `middleware.ts` — Route protection, reads session from cookies
+
+### Component Library (`app/components/`)
+
+**UI Primitives** (`ui/`):
+- `Button.tsx` — 4 variants: primary (navy/white), secondary (gray/white), tertiary (brown), ghost
+- `Card.tsx` — 4 variants: default, elevated, filled, bordered
+- `Badge.tsx` — 6 variants: resolved, in-progress, urgent, reported, verified, default
+- `Input.tsx` — Label, error state, icon support
+- `IssueCard.tsx` — Issue display with category, severity, status badges; interactive upvote button with optimistic toggle; shows reporter's `display_name` or "Anonymous" badge; `submitterName`, `isAnonymous` props (client component)
+- `LocationMap.tsx` — Leaflet + OpenStreetMap interactive map (dynamic, no SSR); supports click-to-pin, reverse geocoding, and `readOnly` prop for tracking page
+- `ProgressRing.tsx` — Animated SVG circular progress
+- `ProgressBar.tsx` — Animated linear progress bar
+- `Timeline.tsx` — Vertical status timeline
+- `BackButton.tsx` — Navigation back button
+- `Avatar.tsx` — Profile image with badge overlay
+
+**Features** (`features/`):
+- `AnalyticsCharts.tsx` — Recharts BarCharts (issues by category + by status); dynamically imported (SSR disabled)
+
+**Shared** (`shared/`):
+- `Navbar.tsx` — Responsive navbar with hamburger menu, user profile dropdown
+- `Footer.tsx` — 4-column footer with links and branding
+
+### API Routes (`app/api/`)
+All marked `export const dynamic = 'force-dynamic'` to prevent static generation.
+- `/api/issues` — List/create issues
+- `/api/issues/[id]` — Get single issue
+- `/api/issues/[id]/upvote` — Upvote an issue
+- `/api/reports` — Create report
+- `/api/feed` — Community feed with filters
+- `/api/user/profile` — User profile
+- `/api/user/notifications` — User notifications
+- `/api/user/reports` — User's submitted reports
+
+---
+
+## Design System
+
+- **Colors**: 47 tokens in Tailwind. Primary `#003364`, Secondary `#48626E`, Tertiary `#572500`
+- **Typography**: Headings = Manrope (600–700), Body = Inter (400–600)
+- **Spacing**: 4px base unit
+- **No borders** — use background color shifts and tonal layering instead
+- **Navbar**: Glass morphism (`backdrop-filter: blur`)
+- **Text on primary buttons**: Always `text-white` (13.7:1 contrast — WCAG AAA)
+- **Active filter buttons**: Always `text-white`
+- See `DESIGN_SYSTEM.md` for full token reference
+
+---
+
+## What Still Needs Work (Next Priorities)
+
+1. **Connect `/feed` to real issues** ✅ Done — uses `useRealtimeIssues`, mock data removed
+2. **Connect `/tracking/[id]` to real issue data** ✅ Done — uses `useRealtimeIssue`, real title/status/timeline
+3. **File upload on `/report`** ✅ Done — uploads to `issue-media` Storage bucket after issue creation (run `notifications_and_storage.sql` in Supabase first)
+4. **Upvote functionality** ✅ Done — API route wired to `upvotes` table, IssueCard has optimistic toggle
+5. **Real-time updates** ✅ Done — `useRealtimeIssues` + `useRealtimeIssue` + `useNotifications` all subscribe via Supabase Realtime
+6. **Notification system** ✅ Done — DB triggers in `notifications_and_storage.sql` fire on INSERT/UPDATE of issues
+
+### Remaining / Future Work
+- **Admin panel** — no UI for departments to update issue status
+- **Pagination** — `/feed` loads 20 issues; no load-more from DB yet
+- **Ward names in feed** — issues show "Ward {id}" instead of real ward name (needs join)
+- **Smart Duplicate Detection** — listed on About page as a feature but NOT implemented; no AI/logic exists
+- ~~**Anonymous reporting**~~ — ✅ Done (Session 20)
+- **Smart auto-categorization** — About page says issues are "automatically routed to departments" but category is manually selected by user; no routing exists
+- ~~**Impact Analytics dashboard**~~ — ✅ Done (Session 20)
+
+---
+
+## Development Rules
+
+- Always read a file before modifying it
+- `npm run build` must pass (0 errors) before ending any session
+- No `console.log` in production code (except auth debugging in `client.ts`)
+- All API routes must have `export const dynamic = 'force-dynamic'`
+- Text on navy/dark backgrounds must use `text-white`, never `text-on-primary`
+- Use `.maybeSingle()` for Supabase queries that may return 0 rows (`.single()` throws 406)
+- Only add features explicitly requested — no scope creep
+
+---
+
+## Running the Project
+
+```bash
+npm run dev      # Start dev server on localhost:3000
+npm run build    # Production build (must have 0 errors)
+npm run lint     # ESLint check
+```
+
+**Environment variables** (in `.env.local`):
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+---
+
+## Report Form — How Submission Works (`/report`)
+
+- **Step 1**: Upload photo/video — files are uploaded to Supabase Storage bucket `issue-media` after issue creation; record saved to `media` table (requires `notifications_and_storage.sql` run in Supabase)
+- **Step 2**: Interactive Leaflet map (OpenStreetMap, free) — auto-detects location via `navigator.geolocation`, click-to-pin, address search via Nominatim API
+- **Step 3**: Title + Category + Description + **Anonymous toggle** → on submit, inserts into `issues` table with `is_anonymous` flag
+- **On submit**: checks auth → inserts row → uploads files → redirects to `/tracking/{newIssueId}?lat=...&lng=...`
+- **Geometry**: coords passed as `SRID=4326;POINT(lng lat)` WKT (PostgREST accepts this for PostGIS columns)
+- **Category mapping** (`CATEGORY_MAP` in `report/page.tsx`): label string → `category_id` 1–5
+- **react-leaflet must stay at v4.x** — v5 requires React 19, this project uses React 18
+
+---
+
+## SQL Migrations — What Needs to Be Run in Supabase
+
+| File | Status | What it does |
+|------|--------|-------------|
+| `supabase/migrations/complete_migration.sql` | ✅ Executed | All tables, triggers, seed data |
+| `supabase/migrations/fix_auth_trigger.sql` | ✅ Executed | Fault-tolerant auth trigger |
+| `supabase/migrations/notifications_and_storage.sql` | ⚠️ Run this | Storage bucket, RLS policies, notification triggers, `get_issue_coords` RPC |
+| `supabase/migrations/add_anonymous_flag.sql` | ⚠️ Run this | Adds `is_anonymous BOOLEAN DEFAULT false` to `issues` table |
+
+Also run these RLS policies manually in SQL Editor (required for issue submission):
+```sql
+CREATE POLICY "Users can insert own issues"
+  ON public.issues FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = submitted_by);
+
+CREATE POLICY "Issues are publicly readable"
+  ON public.issues FOR SELECT TO public
+  USING (true);
+```
+
+## Key Bug Fixes
+
+| Issue | Root Cause | Fix |
+|-------|------------|-----|
+| Google OAuth not redirecting | Cookies set on wrong response object in `auth/callback/route.ts` | Create `redirectResponse` first, attach cookies, return same object |
+| `/my-profile` 406 error | `.single()` throws 406 on 0 rows | Changed to `.maybeSingle()` + auto-upsert profile if missing |
+| RLS blocking issue submission | No INSERT policy on `issues` table | Added `Users can insert own issues` RLS policy |
+| Avatar blank / broken image | No `onError` handler — failed Google URL showed empty circle | Added `avatarError` state + `onError` fallback to letter initial in Navbar, My Profile, My Reports |
+| Map missing on tracking page (direct nav) | Map coords only in URL params — not present when navigating directly | Added `get_issue_coords` Supabase RPC; tracking page calls it as fallback when URL params absent |
+| Reporter name not shown on feed cards | `useRealtimeIssues` only selected `issues.*` with no profile join | Changed to `select('*, profiles!submitted_by(display_name)')` ; IssueCard shows `display_name` or "Anonymous" badge |
+
+---
+
+## Complete Feature Inventory
+
+| Feature | Working | Technology Used |
+|---------|---------|----------------|
+| Email/password auth | ✅ | Supabase Auth |
+| Google OAuth | ✅ | Supabase Auth + OAuth |
+| Protected routes | ✅ | Next.js Middleware + cookies |
+| 3-step report form | ✅ | Next.js form + Supabase DB insert |
+| GPS auto-location | ✅ | Browser `navigator.geolocation` |
+| Interactive map (report) | ✅ | Leaflet + react-leaflet v4 + OpenStreetMap |
+| Address search | ✅ | Nominatim API (free, no key) |
+| Reverse geocoding | ✅ | Nominatim API |
+| File upload | ✅ | Supabase Storage (`issue-media` bucket) |
+| Community feed | ✅ | Supabase DB + Realtime |
+| Feed filters + sort | ✅ | Client-side on live Supabase data |
+| Upvoting | ✅ | `upvotes` table + `/api/issues/[id]/upvote` |
+| Issue tracking page | ✅ | Supabase DB + `useRealtimeIssue` hook |
+| Map on tracking page | ✅ | Leaflet (readOnly) + `get_issue_coords` RPC |
+| Real-time feed updates | ✅ | Supabase Realtime (postgres_changes INSERT) |
+| Real-time status updates | ✅ | Supabase Realtime (postgres_changes UPDATE) |
+| Notification bell | ✅ | Supabase DB + Realtime subscription |
+| Notification triggers | ✅ | PostgreSQL DB triggers (on issue INSERT/UPDATE) |
+| My Reports page | ✅ | Supabase query by `submitted_by` |
+| My Profile page | ✅ | Supabase `profiles` table |
+| Impact score | ✅ | `impact_score` column + `upvote_impact_trigger` |
+| Incident timeline | ✅ | `timeline_events` table + DB triggers |
+| Avatar fallback | ✅ | `onError` state → letter initial fallback |
+| Anonymous reporting | ✅ | `is_anonymous` column + toggle on Step 3 of report form; feed shows "Anonymous" badge |
+| Reporter name on feed cards | ✅ | `profiles!submitted_by(display_name)` join; shown unless `is_anonymous = true` |
+| Impact analytics dashboard | ✅ | Recharts BarCharts on `/` — live issues by category + status from Supabase |
+| Smart Duplicate Detection | ❌ | Not implemented — About page copy only |
+| Auto department routing | ❌ | Not implemented — manual category selection only |
+| Admin panel | ❌ | No UI for departments to update status |
+
+---
+
+**Last Updated**: Session 21 — March 25, 2026
+**Build Status**: ✅ Passing (0 errors)
+**Auth Status**: ✅ Email + Google OAuth fully working
+**Database Status**: ✅ Live — all tables, triggers, seed data in place
+**Report Form**: ✅ Fully wired — map + file upload + anonymous toggle + DB insert + redirect to tracking

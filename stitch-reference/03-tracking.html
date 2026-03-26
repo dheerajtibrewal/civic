@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicPulse - Report Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error": "#ba1a1a",
+              "surface-container-lowest": "#ffffff",
+              "secondary-fixed-dim": "#afcbd8",
+              "surface-tint": "#095fae",
+              "surface": "#f8f9fb",
+              "on-primary-fixed": "#001c3b",
+              "outline": "#727781",
+              "on-error-container": "#93000a",
+              "tertiary-fixed-dim": "#ffb68b",
+              "primary": "#003364",
+              "primary-fixed": "#d5e3ff",
+              "surface-container": "#eceef0",
+              "secondary": "#48626e",
+              "on-surface-variant": "#424750",
+              "on-tertiary-container": "#ffa46a",
+              "inverse-surface": "#2d3133",
+              "surface-bright": "#f8f9fb",
+              "tertiary-fixed": "#ffdbc8",
+              "on-primary-fixed-variant": "#004786",
+              "on-primary": "#ffffff",
+              "surface-container-high": "#e6e8ea",
+              "on-secondary-container": "#4e6874",
+              "surface-container-highest": "#e0e3e5",
+              "tertiary": "#572500",
+              "on-tertiary-fixed-variant": "#753400",
+              "background": "#f8f9fb",
+              "on-error": "#ffffff",
+              "on-primary-container": "#8ebbff",
+              "inverse-on-surface": "#eff1f3",
+              "tertiary-container": "#793701",
+              "primary-fixed-dim": "#a6c8ff",
+              "on-tertiary": "#ffffff",
+              "primary-container": "#004a8c",
+              "secondary-fixed": "#cbe7f5",
+              "surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6",
+              "on-secondary": "#ffffff",
+              "surface-dim": "#d8dadc",
+              "on-surface": "#191c1e",
+              "on-background": "#191c1e",
+              "inverse-primary": "#a6c8ff",
+              "surface-container-low": "#f2f4f6",
+              "on-secondary-fixed": "#021f29",
+              "on-tertiary-fixed": "#321300",
+              "secondary-container": "#cbe7f5",
+              "outline-variant": "#c2c6d1",
+              "on-secondary-fixed-variant": "#304a55"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+        }
+        .bento-card {
+            background: #ffffff;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)] h-16">
+<div class="flex justify-between items-center w-full px-8 h-16 max-w-none mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-extrabold text-blue-900 dark:text-blue-200 tracking-tighter font-headline">CivicPulse</span>
+<div class="hidden md:flex gap-6 items-center">
+<a class="text-slate-500 dark:text-slate-400 font-medium hover:text-blue-700 dark:hover:text-blue-200 transition-all duration-300 hover:opacity-80" href="#">Dashboard</a>
+<a class="text-blue-800 dark:text-blue-300 font-bold border-b-2 border-blue-800 dark:border-blue-300 pb-1 transition-all duration-300 hover:opacity-80" href="#">Reports</a>
+<a class="text-slate-500 dark:text-slate-400 font-medium hover:text-blue-700 dark:hover:text-blue-200 transition-all duration-300 hover:opacity-80" href="#">Community</a>
+<a class="text-slate-500 dark:text-slate-400 font-medium hover:text-blue-700 dark:hover:text-blue-200 transition-all duration-300 hover:opacity-80" href="#">About</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer transition-transform active:scale-90" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer transition-transform active:scale-90" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</nav>
+<main class="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto">
+<!-- Header Section: Title and Quick Status -->
+<header class="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase">In-Progress</span>
+<span class="text-on-surface-variant text-sm font-medium">Report #CP-88421</span>
+</div>
+<h1 class="text-4xl md:text-5xl font-extrabold font-headline tracking-tight text-primary leading-tight">
+                    Severe Pothole on <br/>Oakwood Avenue
+                </h1>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)] border border-outline-variant/10 flex items-center gap-4">
+<div class="flex flex-col">
+<span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1">Response Timer</span>
+<span class="text-3xl font-mono font-bold text-primary">42:18:05</span>
+</div>
+<div class="h-12 w-[2px] bg-surface-container"></div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1">Impact Score</span>
+<div class="flex items-center gap-1 text-primary">
+<span class="text-3xl font-bold">128</span>
+<span class="material-symbols-outlined text-primary" data-icon="trending_up">trending_up</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Left Column: Map and Details -->
+<div class="md:col-span-8 flex flex-col gap-6">
+<!-- Map View -->
+<section class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+<div class="h-80 w-full relative group">
+<img class="w-full h-full object-cover" data-alt="Detailed map showing pothole location in urban residential area" data-location="Chicago" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPr5mb9piYoAoggb8-5d7rvNVXYn49t0ndFMXBUu-coYzfxJCRTU9RQ3VsmGVN8VuS6jjibpvjw431hLCCnPNIdmNIeNdM2Wgv5UP7MSW5seRzArxVgWQlwRaWwh2UQ-fyL8KY9GaHaRjIYRsM7WCU-JCXJ06VE3SmBZ-X-QCP51-C7lt3QBtDfnG5YR6uDlypK6VDAicPavbNI5g7wb57-c6Km7cz7n4uEtmGLb_LtoNJKh388CbdAApY-nctILLSZrdvfQQjJ9g"/>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="bg-primary text-white p-3 rounded-full shadow-2xl animate-bounce">
+<span class="material-symbols-outlined" data-icon="location_on" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+</div>
+<div class="absolute bottom-4 left-4 glass-header px-4 py-2 rounded-lg text-sm font-medium text-primary">
+                            4822 Oakwood Ave, Sector 4
+                        </div>
+</div>
+<div class="p-6">
+<h3 class="text-lg font-bold font-headline mb-3">Issue Description</h3>
+<p class="text-on-surface-variant leading-relaxed mb-6">
+                            Large pothole approximately 3 feet wide and 5 inches deep located in the westbound lane. Causing significant traffic slowing and risk of vehicle damage. Reported by 12 residents within the last 48 hours.
+                        </p>
+<div class="flex flex-wrap gap-4">
+<div class="flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="category">category</span>
+<span class="text-sm font-medium">Road Infrastructure</span>
+</div>
+<div class="flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="priority_high">priority_high</span>
+<span class="text-sm font-medium">High Priority</span>
+</div>
+<div class="flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-primary text-xl" data-icon="group">group</span>
+<span class="text-sm font-medium">12 Citizens Impacted</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Department Comments Section -->
+<section class="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-xl font-bold font-headline flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="chat_bubble">chat_bubble</span>
+                            Departmental Log
+                        </h3>
+<button class="text-sm font-bold text-primary hover:underline transition-all">Request Update</button>
+</div>
+<div class="space-y-6">
+<div class="bg-surface-container-low p-5 rounded-lg border-l-4 border-primary">
+<div class="flex justify-between items-start mb-2">
+<span class="text-sm font-bold text-primary">Dept. of Public Works</span>
+<span class="text-xs text-on-surface-variant">2 hours ago</span>
+</div>
+<p class="text-sm text-on-surface leading-relaxed">
+                                "Team B-14 has been dispatched for on-site assessment. Temporary cold-patch measures will be applied by 4:00 PM today while we schedule a permanent asphalt repair."
+                            </p>
+</div>
+<div class="bg-surface p-5 rounded-lg">
+<div class="flex justify-between items-start mb-2">
+<span class="text-sm font-bold text-on-surface-variant">Central Dispatch</span>
+<span class="text-xs text-on-surface-variant">14 hours ago</span>
+</div>
+<p class="text-sm text-on-surface-variant italic">
+                                "Report validated and categorized. Notification sent to Public Works infrastructure lead."
+                            </p>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Timeline and Progress -->
+<aside class="md:col-span-4 flex flex-col gap-6">
+<!-- Resolution Progress Ring Card -->
+<section class="bg-primary bg-gradient-to-br from-primary to-primary-container p-8 rounded-xl shadow-xl text-white">
+<h3 class="text-lg font-bold font-headline mb-6 opacity-90">Civic Pulse Status</h3>
+<div class="flex flex-col items-center">
+<!-- Custom SVG Progress Ring -->
+<div class="relative w-40 h-40 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-white/20" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-white" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="110" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-extrabold font-headline">75%</span>
+<span class="text-[10px] uppercase font-bold tracking-tighter opacity-70">Complete</span>
+</div>
+</div>
+<p class="mt-6 text-center text-sm font-medium opacity-80 leading-relaxed">
+                            Investigation complete. <br/>Repair crew assigned and en route.
+                        </p>
+</div>
+</section>
+<!-- Vertical Timeline -->
+<section class="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)] flex-grow">
+<h3 class="text-lg font-bold font-headline mb-8">Incident Timeline</h3>
+<div class="relative space-y-10 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-container">
+<!-- Step 1: Active/Done -->
+<div class="relative pl-10">
+<div class="absolute left-0 top-1 w-6 h-6 bg-primary rounded-full flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-[14px] text-white" data-icon="check" style="font-variation-settings: 'wght' 700;">check</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface">Report Submitted</h4>
+<p class="text-xs text-on-surface-variant mt-1">Oct 24, 08:30 AM by Citizen User</p>
+</div>
+<!-- Step 2: Active/Done -->
+<div class="relative pl-10">
+<div class="absolute left-0 top-1 w-6 h-6 bg-primary rounded-full flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-[14px] text-white" data-icon="check" style="font-variation-settings: 'wght' 700;">check</span>
+</div>
+<h4 class="text-sm font-bold text-on-surface">Department Notified</h4>
+<p class="text-xs text-on-surface-variant mt-1">Oct 24, 09:15 AM - Public Works</p>
+</div>
+<!-- Step 3: Current -->
+<div class="relative pl-10">
+<div class="absolute left-0 top-1 w-6 h-6 bg-white border-4 border-primary rounded-full z-10"></div>
+<h4 class="text-sm font-bold text-primary">Team Dispatched</h4>
+<p class="text-xs text-on-surface-variant mt-1">Oct 25, 02:00 PM - Crew B-14</p>
+<span class="inline-block mt-2 px-2 py-1 bg-primary-fixed text-on-primary-fixed text-[10px] font-bold rounded">LIVE</span>
+</div>
+<!-- Step 4: Pending -->
+<div class="relative pl-10 opacity-40">
+<div class="absolute left-0 top-1 w-6 h-6 bg-surface-container rounded-full z-10"></div>
+<h4 class="text-sm font-bold text-on-surface">Investigation in Progress</h4>
+<p class="text-xs text-on-surface-variant mt-1">Estimated: Oct 25, 05:00 PM</p>
+</div>
+</div>
+</section>
+<!-- Impact Summary -->
+<section class="bg-surface-container-low p-6 rounded-xl border-t-2 border-primary">
+<div class="flex items-center gap-4">
+<div class="bg-white p-3 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="shield_with_heart" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<div>
+<h4 class="text-sm font-bold text-primary">Community Impact</h4>
+<p class="text-2xl font-black text-on-surface tracking-tight">128 Points</p>
+</div>
+</div>
+</section>
+</aside></div>
+</main>
+<!-- Footer -->
+<footer class="w-full border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+<div class="flex flex-col md:flex-row justify-between items-center py-12 px-8 w-full max-w-7xl mx-auto">
+<div class="mb-6 md:mb-0">
+<span class="font-manrope font-bold text-blue-900 dark:text-blue-400 text-lg">CivicPulse</span>
+<p class="font-inter text-sm text-slate-600 dark:text-slate-400 mt-2">© 2024 CivicPulse. The Digital Town Hall.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 font-inter text-sm transition-colors" href="#">Privacy Policy</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 font-inter text-sm transition-colors" href="#">Terms of Service</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 font-inter text-sm transition-colors" href="#">Accessibility</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 font-inter text-sm transition-colors" href="#">Contact Support</a>
+</div>
+</div>
+</footer>
+</body></html>

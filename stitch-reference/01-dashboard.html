@@ -1,0 +1,131 @@
+<!-- CivicPulse Dashboard - Session 2 Implementation Reference -->
+<!-- This file documents the dashboard specifications implemented in app/page.tsx -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicPulse Dashboard</title>
+</head>
+<body>
+  <!-- DASHBOARD SPECIFICATIONS -->
+
+  <!-- SECTION 1: HERO -->
+  <section class="hero">
+    <h1>Civic Dashboard</h1>
+    <p>Track civic issues in real-time. See community impact and stay connected.</p>
+    <button>Report an Issue</button>
+  </section>
+
+  <!-- SECTION 2: STATISTICS -->
+  <section class="stats">
+    <div class="stat-card">
+      <h2>412</h2>
+      <p>Active Issues</p>
+    </div>
+    <div class="stat-card">
+      <h2>1284</h2>
+      <p>Total Resolved</p>
+    </div>
+    <div class="stat-card">
+      <h2>75%</h2>
+      <p>Community Engagement</p>
+    </div>
+  </section>
+
+  <!-- SECTION 3: HOW IT WORKS -->
+  <section class="how-it-works">
+    <h2>How CivicPulse Works</h2>
+    <div class="card">
+      <h3>Report Issues</h3>
+      <p>Submit photos, location, and details about civic issues in your area.</p>
+    </div>
+    <div class="card">
+      <h3>Track Progress</h3>
+      <p>Monitor issue status in real-time and get updates from authorities.</p>
+    </div>
+    <div class="card">
+      <h3>Community Impact</h3>
+      <p>See how collective reports drive real change in your city.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 4: ISSUE CATEGORIES -->
+  <section class="categories">
+    <h2>Issue Categories</h2>
+    <div class="category-card">
+      <h3>Potholes</h3>
+      <p>148 reports</p>
+    </div>
+    <div class="category-card">
+      <h3>Streetlights</h3>
+      <p>92 reports</p>
+    </div>
+    <div class="category-card">
+      <h3>Drainage</h3>
+      <p>67 reports</p>
+    </div>
+    <div class="category-card">
+      <h3>Parks</h3>
+      <p>54 reports</p>
+    </div>
+  </section>
+
+  <!-- SECTION 5: RECENTLY REPORTED -->
+  <section class="recently-reported">
+    <h2>Recently Reported</h2>
+    <div class="issue-item">
+      <h3>Large pothole on Main Street</h3>
+      <p>📍 Main St & 5th Ave</p>
+      <p>🕐 2 hours ago</p>
+      <p>12 people reported this</p>
+      <span class="badge urgent">Urgent</span>
+    </div>
+    <div class="issue-item">
+      <h3>Street light outage</h3>
+      <p>📍 Park Avenue</p>
+      <p>🕐 4 hours ago</p>
+      <p>8 people reported this</p>
+      <span class="badge in-progress">In Progress</span>
+    </div>
+    <div class="issue-item">
+      <h3>Drainage issue near Park</h3>
+      <p>📍 Central Park</p>
+      <p>🕐 1 day ago</p>
+      <p>15 people reported this</p>
+      <span class="badge resolved">Resolved</span>
+    </div>
+  </section>
+
+  <!-- DESIGN TOKENS USED -->
+  <section class="design-tokens">
+    <h3>Colors</h3>
+    <ul>
+      <li>Primary: #003364</li>
+      <li>Secondary: #48626e</li>
+      <li>Tertiary: #572500</li>
+      <li>Surface: #f8f9fb</li>
+      <li>On-surface: #191c1e</li>
+      <li>On-surface-variant: #424750</li>
+    </ul>
+
+    <h3>Typography</h3>
+    <ul>
+      <li>Hero heading: display-lg (Manrope, 3.5rem, 700)</li>
+      <li>Section titles: headline-lg (Manrope, 2.25rem, 700)</li>
+      <li>Card titles: title-lg/sm (Manrope, 1.375rem/1rem, 500)</li>
+      <li>Body text: body-md/sm (Inter, 0.875rem/0.75rem, 400)</li>
+    </ul>
+
+    <h3>Animations</h3>
+    <ul>
+      <li>Count-up: 412 counts from 0 over ~1.5 seconds</li>
+      <li>Count-up: 1284 counts from 0 over ~1.5 seconds</li>
+      <li>ProgressRing: 75% stroke animated on mount (stroke-dashoffset transition)</li>
+      <li>Cards: hover effects (shadow elevation, translateY, scale)</li>
+      <li>Easing: cubic-bezier(0.4, 0, 0.2, 1)</li>
+    </ul>
+  </section>
+</body>
+</html>
