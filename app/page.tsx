@@ -4,12 +4,12 @@ export const dynamic = 'force-dynamic'
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
+import nextDynamic from 'next/dynamic'
 import { Navbar, Footer } from './components/shared'
 import { Button, Card, Badge, ProgressRing } from './components/ui'
 import { createClient } from '@/lib/supabase/client'
 
-const AnalyticsCharts = dynamic(
+const AnalyticsCharts = nextDynamic(
   () => import('./components/features/AnalyticsCharts'),
   { ssr: false, loading: () => <div className="h-64 animate-pulse bg-surface-container-low rounded-xl" /> }
 )

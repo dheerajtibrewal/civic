@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic'
 
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import dynamic from 'next/dynamic'
+import nextDynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Navbar, Footer } from '../components/shared'
 import { BackButton } from '../components/ui'
@@ -19,7 +19,7 @@ const CATEGORY_MAP: Record<string, number> = {
 }
 
 // Dynamic import — Leaflet requires the browser DOM, cannot run on server
-const LocationMap = dynamic(() => import('../components/ui/LocationMap'), {
+const LocationMap = nextDynamic(() => import('../components/ui/LocationMap'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center bg-surface-container">

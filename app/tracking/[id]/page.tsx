@@ -4,7 +4,6 @@ export const dynamic = 'force-dynamic'
 
 import React, { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
-import dynamic from 'next/dynamic'
 import { useRealtimeIssue } from '@/hooks/useRealtimeIssue'
 import { createClient } from '@/lib/supabase/client'
 import { Navbar, Footer } from '../../components/shared'
