@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 import { ToastProvider } from './components/ui/ToastContainer'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Civic - The Digital Town Hall',
   description: 'Report and track civic issues with transparency and community impact tracking.',
