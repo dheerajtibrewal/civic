@@ -15,6 +15,7 @@ export default function MyProfilePage() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [avatarError, setAvatarError] = useState(false)
+  const [issueCount, setIssueCount] = useState(0)
   const [formData, setFormData] = useState({
     full_name: '',
     bio: '',
@@ -63,6 +64,13 @@ export default function MyProfilePage() {
           bio: profileData.bio || '',
         })
       }
+
+      // Count actual issues submitted — profiles.issues_created has no update trigger
+      const { count } = await supabase
+        .from('issues')
+        .select('id', { count: 'exact', head: true })
+        .eq('submitted_by', session.user.id)
+      setIssueCount(count ?? 0)
 
       setLoading(false)
     }
@@ -230,7 +238,7 @@ export default function MyProfilePage() {
                 <div>
                   <p className="text-sm text-on-surface-variant">Issues Reported</p>
                   <p className="font-bold text-2xl text-on-surface">
-                    {profile?.issues_created || 0}
+                    {issueCount}
                   </p>
                 </div>
               </div>
