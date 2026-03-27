@@ -267,9 +267,8 @@ export default function ReportIssue() {
               .getPublicUrl(filePath)
             await supabase.from('media').insert({
               issue_id: newIssue.id,
-              url: publicUrl,
+              file_url: publicUrl,
               media_type: uploadedFile.file.type.startsWith('video/') ? 'video' : 'image',
-              uploaded_by: session.user.id,
             })
           }
         }

@@ -22,6 +22,10 @@ html {
   scroll-behavior: smooth;
   max-width: 100%;
   overflow-x: hidden;
+  /* Explicit background prevents white/black flash between route changes
+     before Tailwind CSS custom properties resolve */
+  background-color: #f8f9fb;
+  color-scheme: light;
 }
 
 body {
@@ -30,11 +34,36 @@ body {
   max-width: 100%;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  background-color: rgb(var(--color-surface, 248 249 251));
+  background-color: #f8f9fb;
   color: rgb(var(--color-on-surface, 25 28 30));
   font-family: var(--font-inter);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth cross-page transitions (Chrome 111+, Safari 18+; no-op on other browsers) */
+@supports (view-transition-name: none) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 120ms ease-out both fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 160ms ease-in both fade-in;
+  }
+
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
 }
 
 /* Material Symbols Icon styling */

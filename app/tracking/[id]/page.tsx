@@ -50,7 +50,7 @@ interface TimelineEntry {
 
 interface MediaItem {
   id: string
-  url: string
+  file_url: string
   media_type: string
 }
 
@@ -182,7 +182,7 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
       const supabase = createClient()
       const { data } = await supabase
         .from('media')
-        .select('id, url, media_type')
+        .select('id, file_url, media_type')
         .eq('issue_id', params.id)
         .order('created_at', { ascending: true })
       if (data) setMediaItems(data)
@@ -355,7 +355,7 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
                     item.media_type === 'video' ? (
                       <div key={item.id} className="aspect-square rounded-xl overflow-hidden bg-surface-container relative">
                         <video
-                          src={item.url}
+                          src={item.file_url}
                           controls
                           playsInline
                           className="w-full h-full object-cover"
@@ -371,7 +371,7 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
                         aria-label={`View evidence photo ${i + 1}`}
                       >
                         <img
-                          src={item.url}
+                          src={item.file_url}
                           alt={`Evidence ${i + 1}`}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
                           loading="lazy"
@@ -488,7 +488,7 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
         >
           {/* Main image */}
           <img
-            src={mediaItems[selectedIndex].url}
+            src={mediaItems[selectedIndex].file_url}
             alt={`Evidence ${selectedIndex + 1}`}
             className="max-w-[92vw] max-h-[80vh] object-contain rounded-2xl shadow-2xl select-none"
             onClick={(e) => e.stopPropagation()}

@@ -289,6 +289,8 @@ CREATE POLICY "Issues are publicly readable"
 | Filter buttons not wrapping on mobile | Primary filter row used `flex flex-wrap` but no width constraint on container | Changed to `grid grid-cols-2 sm:flex sm:flex-wrap` — 2-column grid on mobile, wraps naturally |
 | Hamburger requires 2 taps on iOS | iOS Safari with `backdrop-filter: blur` on navbar eats first tap (hover state simulation) | Added `touch-action: manipulation` to all buttons and links globally in CSS |
 | Issue cards content clipped on mobile | `min-w-max` on upvote button and no `overflow-hidden` on card | Changed to `flex-shrink-0` on upvote button; added `overflow-hidden` to card link; `min-w-0` on flex row |
+| Media gallery 400 Bad Request | Media table column is `file_url` not `url`; insert also had non-existent `uploaded_by` column | Fixed select query to `file_url`, fixed insert to `file_url`, removed `uploaded_by` from insert |
+| Page transition white/black flash | `html` and `body` elements had no background before Tailwind CSS custom properties resolved; browser showed white between routes | Set `background-color: #f8f9fb` explicitly on `html`+`body` in globals.css AND as inline `style` on `html`/`body` in layout.tsx; added CSS View Transitions API (`@view-transition { navigation: auto }`) for smooth 160ms fade |
 | Response timer starts at 0 on every page load | `elapsed` state initialised to `0` and counted from 0 — no relation to actual issue age | Split into two effects: one sets initial elapsed from `issue.created_at` diff; second ticks every second. Removed `% 360000` cap. Now also shows `Xd HH:MM` format for issues open >24 h |
 | Tracking page horizontal scroll on mobile | Missing `page-wrapper` class on outer div | Added `page-wrapper` to `/tracking/[id]` return div |
 | Report page file upload broken on mobile (iOS) | Drag-drop area only had a "Browse Files" button with `onClick`; entire area was not tappable; `accept` used extensions not MIME types (less reliable on iOS) | Added `onClick` to the whole drag area to trigger file picker; changed `accept` to `image/jpeg,image/png,video/mp4,image/*` for full iOS camera support; added extension fallback in file type validation |
@@ -336,7 +338,7 @@ CREATE POLICY "Issues are publicly readable"
 
 ---
 
-**Last Updated**: Session 26 — March 27, 2026
+**Last Updated**: Session 27 — March 27, 2026
 **Build Status**: ✅ Passing (0 errors)
 **Auth Status**: ✅ Email + Google OAuth fully working
 **Database Status**: ✅ Live — all tables, triggers, seed data in place
