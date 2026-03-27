@@ -72,11 +72,11 @@ export function IssueCard({
   return (
     <Link
       href={`/tracking/${id}`}
-      className={`block bg-surface-container-lowest rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-outline-variant/20 group cursor-pointer ${
+      className={`block bg-surface-container-lowest rounded-xl p-4 md:p-6 shadow-sm hover:shadow-md transition-all border border-outline-variant/20 group cursor-pointer overflow-hidden ${
         animated ? 'animate-in fade-in slide-in-from-bottom-2 duration-500' : ''
       }`}
     >
-      <div className="flex gap-4">
+      <div className="flex gap-3 md:gap-4 min-w-0">
         {/* Thumbnail */}
         {thumbnail && (
           <div className="hidden md:block w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
@@ -130,7 +130,7 @@ export function IssueCard({
         </div>
 
         {/* Upvote Button */}
-        <div className="flex flex-col items-end justify-start min-w-max">
+        <div className="flex flex-col items-end justify-start flex-shrink-0">
           <button
             onClick={handleUpvote}
             className={`flex items-center gap-1 font-bold transition-all hover:scale-110 active:scale-95 ${

@@ -84,6 +84,8 @@ button,
 a,
 [role='button'] {
   transition: all 0.2s ease-in-out;
+  /* Fix iOS Safari double-tap-to-zoom causing 2-click issue on buttons with backdrop-filter */
+  touch-action: manipulation;
 }
 
 /* Remove default button styles */
@@ -92,6 +94,22 @@ button {
   background: none;
   cursor: pointer;
   font-family: inherit;
+}
+
+/* Prevent horizontal overflow on all pages */
+.page-wrapper {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Hide scrollbar on horizontal scroll areas (iOS style) */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Remove default link underlines */

@@ -207,7 +207,7 @@ export default function MyReportsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-surface flex flex-col">
+      <div className="page-wrapper min-h-screen bg-surface flex flex-col">
         <Navbar />
         <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
@@ -221,9 +221,9 @@ export default function MyReportsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="page-wrapper min-h-screen bg-surface flex flex-col">
       <Navbar />
-      <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1 space-y-8">
+      <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1 w-full min-w-0 space-y-8">
         {/* Back Navigation */}
         <BackButton />
 

@@ -285,7 +285,10 @@ CREATE POLICY "Issues are publicly readable"
 | Vercel build crash — "Invalid supabaseUrl" | `createBrowserClient` called at module level / during SSR prerender with empty env vars | Moved Supabase client init inside `useEffect` in `useAuth.ts`; added `||` fallback in `client.ts`; added `force-dynamic` to root layout |
 | Vercel build — `dynamic` name conflict | Pages using `import dynamic from 'next/dynamic'` AND `export const dynamic = 'force-dynamic'` clash | Renamed `next/dynamic` import to `nextDynamic` in affected pages |
 | Cron routes failing at build time | `createClient()` called at module level outside handler function | Moved `createClient()` inside the handler function body in both cron routes and `lib/escalation.ts` |
-| Horizontal page scroll on mobile (iPhone) | Feed page category filter used `-mx-2 px-2` negative margin hack that bled outside container bounds | Removed negative margin; added `overflow-x: hidden` + `max-width: 100%` to html/body in globals.css; added `scroll-behavior: smooth` and `-webkit-overflow-scrolling: touch` |
+| Horizontal page scroll on mobile (iPhone) | Feed page category filter used `-mx-2 px-2` negative margin hack; flex-col containers with `mx-auto` don't constrain child width on iOS Safari | Removed negative margin; added `.page-wrapper` CSS class with `overflow-x: hidden` applied to ALL page root divs; added `w-full min-w-0` to all `main` elements; `touch-action: manipulation` globally fixes hamburger 2-tap iOS bug |
+| Filter buttons not wrapping on mobile | Primary filter row used `flex flex-wrap` but no width constraint on container | Changed to `grid grid-cols-2 sm:flex sm:flex-wrap` — 2-column grid on mobile, wraps naturally |
+| Hamburger requires 2 taps on iOS | iOS Safari with `backdrop-filter: blur` on navbar eats first tap (hover state simulation) | Added `touch-action: manipulation` to all buttons and links globally in CSS |
+| Issue cards content clipped on mobile | `min-w-max` on upvote button and no `overflow-hidden` on card | Changed to `flex-shrink-0` on upvote button; added `overflow-hidden` to card link; `min-w-0` on flex row |
 
 ---
 
@@ -325,7 +328,7 @@ CREATE POLICY "Issues are publicly readable"
 
 ---
 
-**Last Updated**: Session 23 — March 27, 2026
+**Last Updated**: Session 24 — March 27, 2026
 **Build Status**: ✅ Passing (0 errors)
 **Auth Status**: ✅ Email + Google OAuth fully working
 **Database Status**: ✅ Live — all tables, triggers, seed data in place

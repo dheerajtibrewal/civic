@@ -89,10 +89,10 @@ export default function Dashboard() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="page-wrapper min-h-screen bg-surface flex flex-col">
       <Navbar />
 
-      <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1">
+      <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1 w-full min-w-0">
         {/* Hero Section */}
         <section className="mb-20 py-12">
           <div className="bg-gradient-to-br from-primary to-primary-container rounded-lg p-8 md:p-12 lg:p-16 text-white relative overflow-hidden">

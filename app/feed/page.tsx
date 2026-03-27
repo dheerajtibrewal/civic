@@ -104,9 +104,9 @@ export default function CommunityFeedPage() {
   const handleCategoryChange = (categoryId: number | null) => setSelectedCategory(categoryId)
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="page-wrapper min-h-screen bg-surface flex flex-col">
       <Navbar />
-      <main className="pt-24 pb-20 px-4 md:px-8 max-w-4xl mx-auto flex-1">
+      <main className="pt-24 pb-20 px-4 md:px-8 max-w-4xl mx-auto flex-1 w-full min-w-0">
         <BackButton />
 
         <div className="mb-8">
@@ -122,14 +122,14 @@ export default function CommunityFeedPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="bg-surface-container-lowest rounded-xl p-6 shadow-sm mb-8 space-y-4">
+        <div className="bg-surface-container-lowest rounded-xl p-4 md:p-6 shadow-sm mb-8 space-y-3 overflow-hidden">
           {/* Primary Filter Buttons */}
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
             {(['nearMe', 'mostUpvoted', 'oldestUnresolved', 'recentlyResolved'] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => handleFilterChange(f)}
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all ${
+                className={`px-3 py-2 rounded-lg font-semibold text-xs md:text-sm transition-all text-center ${
                   filter === f
                     ? 'bg-primary text-white'
                     : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
@@ -143,11 +143,11 @@ export default function CommunityFeedPage() {
             ))}
           </div>
 
-          {/* Category Filter */}
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          {/* Category Filter — scrollable row */}
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
             <button
               onClick={() => handleCategoryChange(null)}
-              className={`px-4 py-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all ${
+              className={`flex-shrink-0 px-3 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap transition-all ${
                 selectedCategory === null
                   ? 'bg-primary text-white'
                   : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
@@ -159,7 +159,7 @@ export default function CommunityFeedPage() {
               <button
                 key={cat.id}
                 onClick={() => handleCategoryChange(cat.id)}
-                className={`px-4 py-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all ${
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap transition-all ${
                   selectedCategory === cat.id
                     ? 'bg-primary text-white'
                     : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
