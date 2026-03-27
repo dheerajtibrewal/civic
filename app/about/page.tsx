@@ -25,7 +25,7 @@ export default function AboutPage() {
 
         {/* Hero Section */}
         <section className="mb-20 py-12">
-          <div className="bg-gradient-to-br from-primary to-primary-container rounded-lg p-12 md:p-16 text-white">
+          <div className="bg-gradient-to-br from-primary to-primary-container rounded-lg p-8 md:p-12 lg:p-16 text-white">
             <h1 className="text-display-lg font-manrope font-bold mb-4">
               About Civic
             </h1>
@@ -211,11 +211,11 @@ export default function AboutPage() {
 
         {/* Statistics */}
         <section className="mb-20">
-          <div className="bg-gradient-to-r from-primary to-secondary rounded-lg p-12 md:p-16 text-white">
+          <div className="bg-gradient-to-r from-primary to-secondary rounded-lg p-8 md:p-12 lg:p-16 text-white">
             <h2 className="text-headline-lg font-bold mb-12 text-center">
               Community Impact
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               {[
                 { number: '45,000+', label: 'Active Citizens' },
                 { number: '12,000+', label: 'Issues Reported' },

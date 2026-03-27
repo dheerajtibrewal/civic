@@ -112,7 +112,7 @@ export const Navbar: React.FC = () => {
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/20 overflow-hidden z-50">
+              <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/20 overflow-hidden z-50">
                 <div className="p-4 border-b border-outline-variant/20">
                   <h3 className="font-bold text-on-surface">Notifications</h3>
                 </div>

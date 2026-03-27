@@ -95,7 +95,7 @@ export default function Dashboard() {
       <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1">
         {/* Hero Section */}
         <section className="mb-20 py-12">
-          <div className="bg-gradient-to-br from-primary to-primary-container rounded-lg p-12 md:p-16 text-white relative overflow-hidden">
+          <div className="bg-gradient-to-br from-primary to-primary-container rounded-lg p-8 md:p-12 lg:p-16 text-white relative overflow-hidden">
             <div className="relative z-10">
               <h1 className="text-display-lg font-manrope font-bold mb-4">
                 Civic Dashboard

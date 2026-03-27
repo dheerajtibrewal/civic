@@ -144,7 +144,7 @@ export default function CommunityFeedPage() {
           </div>
 
           {/* Category Filter */}
-          <div className="flex gap-2 overflow-x-auto pb-2 -mx-2 px-2">
+          <div className="flex gap-2 overflow-x-auto pb-2">
             <button
               onClick={() => handleCategoryChange(null)}
               className={`px-4 py-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all ${

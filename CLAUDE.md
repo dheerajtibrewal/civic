@@ -15,6 +15,8 @@
 | **Design Theme** | "Civic Elegance — The Digital Town Hall" |
 | **Primary Color** | `#003364` Navy Blue |
 | **Dev URL** | `localhost:3000` (`npm run dev`) |
+| **Production URL** | `https://civic-demo-ten.vercel.app` |
+| **GitHub Repo** | `https://github.com/dheerajtibrewal/civic` |
 | **Stitch Design ID** | `6727449776161215044` |
 
 ---
@@ -207,6 +209,12 @@ All marked `export const dynamic = 'force-dynamic'` to prevent static generation
 - `npm run build` must pass (0 errors) before ending any session
 - No `console.log` in production code (except auth debugging in `client.ts`)
 - All API routes must have `export const dynamic = 'force-dynamic'`
+- All pages must have `export const dynamic = 'force-dynamic'` (prevents SSR prerender crash with Supabase)
+- Root `app/layout.tsx` has `export const dynamic = 'force-dynamic'` — do not remove it
+- Pages that also `import dynamic from 'next/dynamic'` must rename the import to `nextDynamic` to avoid naming conflict
+- `lib/supabase/client.ts` uses `||` fallback for env vars (not `??`) to handle empty strings during build
+- Supabase client must NEVER be initialized at module level — always inside `useEffect` or function body
+- Cron routes (`app/api/cron/`) must create Supabase client inside the handler function, not at module level
 - Text on navy/dark backgrounds must use `text-white`, never `text-on-primary`
 - Use `.maybeSingle()` for Supabase queries that may return 0 rows (`.single()` throws 406)
 - Only add features explicitly requested — no scope creep
@@ -221,11 +229,13 @@ npm run build    # Production build (must have 0 errors)
 npm run lint     # ESLint check
 ```
 
-**Environment variables** (in `.env.local`):
+**Environment variables** (in `.env` locally, set in Vercel dashboard for production):
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
+OPENAI_API_KEY=
+CRON_SECRET=
 ```
 
 ---
@@ -272,6 +282,10 @@ CREATE POLICY "Issues are publicly readable"
 | Avatar blank / broken image | No `onError` handler — failed Google URL showed empty circle | Added `avatarError` state + `onError` fallback to letter initial in Navbar, My Profile, My Reports |
 | Map missing on tracking page (direct nav) | Map coords only in URL params — not present when navigating directly | Added `get_issue_coords` Supabase RPC; tracking page calls it as fallback when URL params absent |
 | Reporter name not shown on feed cards | `useRealtimeIssues` only selected `issues.*` with no profile join | Changed to `select('*, profiles!submitted_by(display_name)')` ; IssueCard shows `display_name` or "Anonymous" badge |
+| Vercel build crash — "Invalid supabaseUrl" | `createBrowserClient` called at module level / during SSR prerender with empty env vars | Moved Supabase client init inside `useEffect` in `useAuth.ts`; added `||` fallback in `client.ts`; added `force-dynamic` to root layout |
+| Vercel build — `dynamic` name conflict | Pages using `import dynamic from 'next/dynamic'` AND `export const dynamic = 'force-dynamic'` clash | Renamed `next/dynamic` import to `nextDynamic` in affected pages |
+| Cron routes failing at build time | `createClient()` called at module level outside handler function | Moved `createClient()` inside the handler function body in both cron routes and `lib/escalation.ts` |
+| Horizontal page scroll on mobile (iPhone) | Feed page category filter used `-mx-2 px-2` negative margin hack that bled outside container bounds | Removed negative margin; added `overflow-x: hidden` + `max-width: 100%` to html/body in globals.css; added `scroll-behavior: smooth` and `-webkit-overflow-scrolling: touch` |
 
 ---
 
@@ -311,8 +325,11 @@ CREATE POLICY "Issues are publicly readable"
 
 ---
 
-**Last Updated**: Session 21 — March 25, 2026
+**Last Updated**: Session 23 — March 27, 2026
 **Build Status**: ✅ Passing (0 errors)
 **Auth Status**: ✅ Email + Google OAuth fully working
 **Database Status**: ✅ Live — all tables, triggers, seed data in place
 **Report Form**: ✅ Fully wired — map + file upload + anonymous toggle + DB insert + redirect to tracking
+**Deployment**: ✅ Deployed to Vercel — `https://civic-demo-ten.vercel.app`
+**GitHub**: ✅ Public repo at `https://github.com/dheerajtibrewal/civic`
+**Vercel Notes**: NEXT_PUBLIC_ env vars must be set in Vercel dashboard AND a redeploy triggered after adding them. Supabase Auth redirect URLs must include the Vercel domain in Supabase → Authentication → URL Configuration.
