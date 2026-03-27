@@ -289,6 +289,13 @@ CREATE POLICY "Issues are publicly readable"
 | Filter buttons not wrapping on mobile | Primary filter row used `flex flex-wrap` but no width constraint on container | Changed to `grid grid-cols-2 sm:flex sm:flex-wrap` — 2-column grid on mobile, wraps naturally |
 | Hamburger requires 2 taps on iOS | iOS Safari with `backdrop-filter: blur` on navbar eats first tap (hover state simulation) | Added `touch-action: manipulation` to all buttons and links globally in CSS |
 | Issue cards content clipped on mobile | `min-w-max` on upvote button and no `overflow-hidden` on card | Changed to `flex-shrink-0` on upvote button; added `overflow-hidden` to card link; `min-w-0` on flex row |
+| Response timer starts at 0 on every page load | `elapsed` state initialised to `0` and counted from 0 — no relation to actual issue age | Split into two effects: one sets initial elapsed from `issue.created_at` diff; second ticks every second. Removed `% 360000` cap. Now also shows `Xd HH:MM` format for issues open >24 h |
+| Tracking page horizontal scroll on mobile | Missing `page-wrapper` class on outer div | Added `page-wrapper` to `/tracking/[id]` return div |
+| Report page file upload broken on mobile (iOS) | Drag-drop area only had a "Browse Files" button with `onClick`; entire area was not tappable; `accept` used extensions not MIME types (less reliable on iOS) | Added `onClick` to the whole drag area to trigger file picker; changed `accept` to `image/jpeg,image/png,video/mp4,image/*` for full iOS camera support; added extension fallback in file type validation |
+| File remove button invisible on touch devices | `opacity-0 group-hover:opacity-100` — hover state never fires on mobile | Changed to `opacity-100 sm:opacity-0 sm:group-hover:opacity-100` — always visible on mobile, hover on desktop |
+| Report form submit button freezes on session failure | `isSubmitting` set to `true` before session check but not reset if `!session` path returns early | Added `setIsSubmitting(false)` before `router.push('/auth/login')` |
+| `alert()` calls break mobile UX | Native `alert()` dialogs on iOS block the JS thread and feel broken | Replaced both `alert()` calls in `handleFiles` with inline `uploadError` state shown below the upload zone |
+| Report step buttons crowded on small screens | Bottom nav row used `flex flex-col md:flex-row` with fixed `px-10 py-4` sizing | Refactored to full-width flex row on all screens; submit button fills remaining space; spinning indicator shown while submitting |
 
 ---
 
@@ -310,6 +317,7 @@ CREATE POLICY "Issues are publicly readable"
 | Upvoting | ✅ | `upvotes` table + `/api/issues/[id]/upvote` |
 | Issue tracking page | ✅ | Supabase DB + `useRealtimeIssue` hook |
 | Map on tracking page | ✅ | Leaflet (readOnly) + `get_issue_coords` RPC |
+| Evidence media gallery | ✅ | Tracking page fetches `media` table; responsive 2–3-col grid; lightbox with swipe + keyboard nav + prev/next |
 | Real-time feed updates | ✅ | Supabase Realtime (postgres_changes INSERT) |
 | Real-time status updates | ✅ | Supabase Realtime (postgres_changes UPDATE) |
 | Notification bell | ✅ | Supabase DB + Realtime subscription |
@@ -328,7 +336,7 @@ CREATE POLICY "Issues are publicly readable"
 
 ---
 
-**Last Updated**: Session 24 — March 27, 2026
+**Last Updated**: Session 26 — March 27, 2026
 **Build Status**: ✅ Passing (0 errors)
 **Auth Status**: ✅ Email + Google OAuth fully working
 **Database Status**: ✅ Live — all tables, triggers, seed data in place

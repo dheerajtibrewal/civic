@@ -57,6 +57,7 @@ export default function ReportIssue() {
   const [description, setDescription] = useState('')
   const [isAnonymous, setIsAnonymous] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [uploadError, setUploadError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [dragActive, setDragActive] = useState(false)
@@ -88,7 +89,7 @@ export default function ReportIssue() {
           setLocationError('Location access denied. Please enter address manually.')
           setLocating(false)
         },
-        { timeout: 8000 }
+        { timeout: 15000, maximumAge: 60000, enableHighAccuracy: false }
       )
     }
   }, [currentStep])
@@ -138,17 +139,20 @@ export default function ReportIssue() {
 
   // Handle file upload
   const handleFiles = (files: FileList) => {
+    setUploadError('')
     Array.from(files).forEach((file) => {
       // Validate file size (Max 25MB)
       if (file.size > 25 * 1024 * 1024) {
-        alert('File size exceeds 25MB limit')
+        setUploadError('File size exceeds 25MB. Please choose a smaller file.')
         return
       }
 
-      // Validate file type
-      const validTypes = ['image/jpeg', 'image/png', 'video/mp4']
-      if (!validTypes.includes(file.type)) {
-        alert('Only JPEG, PNG, and MP4 files are allowed')
+      // Validate file type — check MIME type OR fallback to extension for iOS compatibility
+      const validTypes = ['image/jpeg', 'image/png', 'video/mp4', 'image/jpg']
+      const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+      const validExts = ['jpg', 'jpeg', 'png', 'mp4']
+      if (!validTypes.includes(file.type) && !validExts.includes(ext)) {
+        setUploadError('Only JPEG, PNG, and MP4 files are allowed.')
         return
       }
 
@@ -223,6 +227,7 @@ export default function ReportIssue() {
         // Ensure user is logged in
         const { data: { session } } = await supabase.auth.getSession()
         if (!session) {
+          setIsSubmitting(false)
           router.push('/auth/login')
           return
         }
@@ -364,7 +369,7 @@ export default function ReportIssue() {
             <form onSubmit={handleSubmit}>
               {/* Step 1: Upload */}
               {currentStep === 1 && (
-                <section className="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+                <section className="bg-surface-container-lowest p-5 md:p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">
                       1
@@ -372,16 +377,17 @@ export default function ReportIssue() {
                     <h2 className="font-manrope font-bold text-xl">{stepHeadings[1]}</h2>
                   </div>
 
-                  {/* Drag and Drop Area */}
+                  {/* Drag and Drop Area — also tappable on mobile */}
                   <div
+                    onClick={() => fileInputRef.current?.click()}
                     onDragEnter={handleDrag}
                     onDragLeave={handleDrag}
                     onDragOver={handleDrag}
                     onDrop={handleDrop}
-                    className={`border-2 border-dashed rounded-xl p-12 text-center group cursor-pointer transition-all duration-200 ${
+                    className={`border-2 border-dashed rounded-xl p-8 md:p-12 text-center group cursor-pointer transition-all duration-200 ${
                       dragActive
                         ? 'border-primary bg-primary-fixed'
-                        : 'border-outline-variant bg-surface-container-low hover:border-primary'
+                        : 'border-outline-variant bg-surface-container-low hover:border-primary active:border-primary active:bg-primary-fixed/50'
                     }`}
                   >
                     <div className="mb-4">
@@ -389,24 +395,32 @@ export default function ReportIssue() {
                         cloud_upload
                       </span>
                     </div>
-                    <p className="font-manrope font-bold text-lg mb-1">Drag and drop files here</p>
-                    <p className="text-on-surface-variant text-sm mb-6">High resolution JPEG or MP4 preferred. Max 25MB.</p>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-6 py-2.5 bg-surface-container-high text-on-surface font-bold rounded-lg hover:bg-surface-container-highest transition-transform active:scale-95"
+                    <p className="font-manrope font-bold text-lg mb-1">Tap to upload a photo or video</p>
+                    <p className="text-on-surface-variant text-sm mb-6 hidden sm:block">Or drag and drop · JPEG, PNG, MP4 · Max 25MB</p>
+                    <p className="text-on-surface-variant text-xs mb-4 sm:hidden">JPEG, PNG, or MP4 · Max 25MB</p>
+                    <span
+                      className="inline-block px-6 py-2.5 bg-surface-container-high text-on-surface font-bold rounded-lg pointer-events-none"
                     >
-                      Browse Files
-                    </button>
+                      Choose File
+                    </span>
                     <input
                       ref={fileInputRef}
                       type="file"
                       multiple
-                      accept=".jpg,.jpeg,.png,.mp4"
+                      accept="image/jpeg,image/png,video/mp4,image/*"
+                      onClick={(e) => e.stopPropagation()}
                       onChange={(e) => e.target.files && handleFiles(e.target.files)}
                       className="hidden"
                     />
                   </div>
+
+                  {/* Upload error */}
+                  {uploadError && (
+                    <p className="mt-3 text-sm text-error flex items-center gap-1">
+                      <span className="material-symbols-outlined text-sm">error</span>
+                      {uploadError}
+                    </p>
+                  )}
 
                   {/* File Previews */}
                   {uploadedFiles.length > 0 && (
@@ -414,17 +428,18 @@ export default function ReportIssue() {
                       {uploadedFiles.map((file) => (
                         <div
                           key={file.id}
-                          className="relative min-w-[100px] h-24 rounded-lg bg-surface-variant overflow-hidden group"
+                          className="relative min-w-[100px] h-24 rounded-lg bg-surface-variant overflow-hidden group flex-shrink-0"
                         >
                           <img
                             src={file.preview}
                             alt={file.name}
                             className="w-full h-full object-cover"
                           />
+                          {/* Remove button — always visible on mobile, hover only on desktop */}
                           <button
                             type="button"
-                            onClick={() => removeFile(file.id)}
-                            className="absolute top-1 right-1 bg-on-surface/80 text-surface p-1 rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => { e.stopPropagation(); removeFile(file.id) }}
+                            className="absolute top-1 right-1 bg-on-surface/80 text-surface p-1 rounded-full text-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                           >
                             <span className="material-symbols-outlined text-sm">close</span>
                           </button>
@@ -437,7 +452,7 @@ export default function ReportIssue() {
 
               {/* Step 2: Location */}
               {currentStep === 2 && (
-                <section className="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+                <section className="bg-surface-container-lowest p-5 md:p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold text-sm">
                       2
@@ -446,7 +461,7 @@ export default function ReportIssue() {
                   </div>
 
                   {/* Live Map */}
-                  <div className="relative rounded-xl overflow-hidden h-[300px] mb-4">
+                  <div className="relative rounded-xl overflow-hidden h-[240px] sm:h-[300px] mb-4">
                     <LocationMap position={coords} onPositionChange={handleMapClick} />
                     {/* Status overlay */}
                     {locating && (
@@ -501,7 +516,7 @@ export default function ReportIssue() {
 
               {/* Step 3: Details */}
               {currentStep === 3 && (
-                <section className="bg-surface-container-lowest p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+                <section className="bg-surface-container-lowest p-5 md:p-8 rounded-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
                   <div className="flex items-center gap-3 mb-6">
                     <span className="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold text-sm">
                       3
@@ -595,9 +610,9 @@ export default function ReportIssue() {
               )}
 
               {/* Submit/Next Button */}
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6 py-6 border-t border-outline-variant/15">
+              <div className="flex flex-col gap-4 py-6 border-t border-outline-variant/15">
                 <div className="flex items-center gap-3 text-on-surface-variant">
-                  <span className="material-symbols-outlined text-secondary">
+                  <span className="material-symbols-outlined text-secondary flex-shrink-0">
                     {currentStep === 3 && isAnonymous ? 'visibility_off' : 'visibility'}
                   </span>
                   <span className="text-sm">
@@ -611,7 +626,7 @@ export default function ReportIssue() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep((prev) => (prev - 1) as Step)}
-                      className="px-6 py-3 bg-surface-container-high text-on-surface font-bold rounded-lg hover:bg-surface-container-highest transition-all"
+                      className="px-6 py-4 bg-surface-container-high text-on-surface font-bold rounded-xl hover:bg-surface-container-highest transition-all flex-shrink-0"
                     >
                       Back
                     </button>
@@ -619,15 +634,23 @@ export default function ReportIssue() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-10 py-4 bg-gradient-to-br from-primary to-primary-container text-white font-manrope font-bold text-lg rounded-xl shadow-lg hover:shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-3"
+                    className="flex-1 py-4 bg-gradient-to-br from-primary to-primary-container text-white font-manrope font-bold text-base md:text-lg rounded-xl shadow-lg hover:shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 min-h-[56px]"
                   >
-                    {currentStep === 3 ? (
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin flex-shrink-0" />
+                        Submitting...
+                      </>
+                    ) : currentStep === 3 ? (
                       <>
                         Submit &amp; Notify Departments
-                        <span className="material-symbols-outlined">send</span>
+                        <span className="material-symbols-outlined text-xl">send</span>
                       </>
                     ) : (
-                      'Next Step'
+                      <>
+                        Next Step
+                        <span className="material-symbols-outlined text-xl">arrow_forward</span>
+                      </>
                     )}
                   </button>
                 </div>

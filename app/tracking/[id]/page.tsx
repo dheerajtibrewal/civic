@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import nextDynamic from 'next/dynamic'
 import { useRealtimeIssue } from '@/hooks/useRealtimeIssue'
@@ -48,6 +48,12 @@ interface TimelineEntry {
   status: 'done' | 'current' | 'pending'
 }
 
+interface MediaItem {
+  id: string
+  url: string
+  media_type: string
+}
+
 export default function TrackingPage({ params }: { params: { id: string } }) {
   const searchParams = useSearchParams()
   const { issue, loading } = useRealtimeIssue(params.id)
@@ -55,6 +61,9 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
   const [elapsed, setElapsed] = useState(0)
   const [animatedPercentage, setAnimatedPercentage] = useState(0)
   const [visibleItems, setVisibleItems] = useState<boolean[]>([])
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const touchStartX = useRef<number>(0)
 
   // Coords from URL params (fastest — set by /report on submit)
   const lat = parseFloat(searchParams.get('lat') ?? '')
@@ -75,9 +84,16 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
     fetchCoords()
   }, [params.id, urlCoords])
 
-  // Animate response timer
+  // Initialise timer from actual issue creation time (so it doesn't restart at 0 on every page load)
   useEffect(() => {
-    const interval = setInterval(() => setElapsed((p) => (p + 1) % 360000), 1000)
+    if (!issue?.created_at) return
+    const created = new Date(issue.created_at).getTime()
+    setElapsed(Math.floor((Date.now() - created) / 1000))
+  }, [issue?.created_at])
+
+  // Tick every second
+  useEffect(() => {
+    const interval = setInterval(() => setElapsed((p) => p + 1), 1000)
     return () => clearInterval(interval)
   }, [])
 
@@ -160,10 +176,52 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
     })
   }, [timeline.length])
 
-  const hours = Math.floor(elapsed / 3600)
+  // Fetch media attachments for this issue
+  useEffect(() => {
+    const fetchMedia = async () => {
+      const supabase = createClient()
+      const { data } = await supabase
+        .from('media')
+        .select('id, url, media_type')
+        .eq('issue_id', params.id)
+        .order('created_at', { ascending: true })
+      if (data) setMediaItems(data)
+    }
+    if (params.id) fetchMedia()
+  }, [params.id])
+
+  // Lightbox keyboard navigation
+  useEffect(() => {
+    if (selectedIndex === null) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedIndex(null)
+      if (e.key === 'ArrowRight') setSelectedIndex((p) => p !== null ? (p + 1) % mediaItems.length : 0)
+      if (e.key === 'ArrowLeft') setSelectedIndex((p) => p !== null ? (p - 1 + mediaItems.length) % mediaItems.length : 0)
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [selectedIndex, mediaItems.length])
+
+  // Touch swipe handlers for lightbox
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+  }, [])
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    const diff = e.changedTouches[0].clientX - touchStartX.current
+    if (Math.abs(diff) > 50) {
+      if (diff < 0) setSelectedIndex((p) => p !== null ? (p + 1) % mediaItems.length : 0)
+      else setSelectedIndex((p) => p !== null ? (p - 1 + mediaItems.length) % mediaItems.length : 0)
+    }
+  }, [mediaItems.length])
+
+  const days = Math.floor(elapsed / 86400)
+  const hours = Math.floor((elapsed % 86400) / 3600)
   const minutes = Math.floor((elapsed % 3600) / 60)
   const seconds = elapsed % 60
-  const timerString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  const timerString = days > 0
+    ? `${days}d ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+    : `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 
   const circumference = 2 * Math.PI * 70
   const offset = circumference - (animatedPercentage / 100) * circumference
@@ -188,7 +246,7 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
   const issueImpact = issue?.impact_score ?? 0
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="page-wrapper min-h-screen bg-surface flex flex-col">
       <Navbar />
 
       <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex-1 w-full min-w-0">
@@ -239,7 +297,7 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
 
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Left: Map + Details */}
+          {/* Left: Map + Details + Media Gallery */}
           <div className="md:col-span-8 flex flex-col gap-6">
             <section className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
               <div className="h-80 w-full relative">
@@ -259,12 +317,12 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
                 )}
               </div>
 
-              <div className="p-6">
+              <div className="p-5 md:p-6">
                 <h3 className="text-lg font-bold font-manrope mb-3">Issue Description</h3>
                 <p className="text-on-surface-variant leading-relaxed mb-6">
                   {issueDescription || 'No description provided.'}
                 </p>
-                <div className="flex flex-wrap gap-4">
+                <div className="flex flex-wrap gap-3">
                   <div className="flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-lg">
                     <span className="material-symbols-outlined text-primary text-xl">category</span>
                     <span className="text-sm font-medium">{issueCategory}</span>
@@ -276,6 +334,60 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
                 </div>
               </div>
             </section>
+
+            {/* Evidence Media Gallery */}
+            {mediaItems.length > 0 && (
+              <section className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+                <div className="p-5 md:p-6 pb-3">
+                  <h3 className="text-lg font-bold font-manrope flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>photo_library</span>
+                    Evidence Photos
+                    <span className="ml-1 text-sm font-normal text-on-surface-variant">
+                      ({mediaItems.filter((m) => m.media_type !== 'video').length} photo{mediaItems.filter((m) => m.media_type !== 'video').length !== 1 ? 's' : ''}
+                      {mediaItems.filter((m) => m.media_type === 'video').length > 0 && `, ${mediaItems.filter((m) => m.media_type === 'video').length} video${mediaItems.filter((m) => m.media_type === 'video').length !== 1 ? 's' : ''}`})
+                    </span>
+                  </h3>
+                </div>
+
+                {/* Responsive grid — 2 cols on mobile, 3 on sm+ */}
+                <div className="px-4 pb-5 md:px-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {mediaItems.map((item, i) =>
+                    item.media_type === 'video' ? (
+                      <div key={item.id} className="aspect-square rounded-xl overflow-hidden bg-surface-container relative">
+                        <video
+                          src={item.url}
+                          controls
+                          playsInline
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                        />
+                      </div>
+                    ) : (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedIndex(i)}
+                        className="aspect-square rounded-xl overflow-hidden bg-surface-container relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        aria-label={`View evidence photo ${i + 1}`}
+                      >
+                        <img
+                          src={item.url}
+                          alt={`Evidence ${i + 1}`}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+                          loading="lazy"
+                        />
+                        {/* Hover/focus zoom hint */}
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 group-active:bg-black/35 transition-colors flex items-center justify-center">
+                          <span className="material-symbols-outlined text-white text-3xl drop-shadow-lg opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity">
+                            zoom_in
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  )}
+                </div>
+              </section>
+            )}
           </div>
 
           {/* Right: Status + Timeline */}
@@ -362,6 +474,74 @@ export default function TrackingPage({ params }: { params: { id: string } }) {
       </main>
 
       <Footer />
+
+      {/* Lightbox — full-screen image viewer */}
+      {selectedIndex !== null && mediaItems[selectedIndex] && (
+        <div
+          className="fixed inset-0 z-[9999] bg-black/92 flex items-center justify-center"
+          onClick={() => setSelectedIndex(null)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image viewer"
+        >
+          {/* Main image */}
+          <img
+            src={mediaItems[selectedIndex].url}
+            alt={`Evidence ${selectedIndex + 1}`}
+            className="max-w-[92vw] max-h-[80vh] object-contain rounded-2xl shadow-2xl select-none"
+            onClick={(e) => e.stopPropagation()}
+            draggable={false}
+          />
+
+          {/* Close button */}
+          <button
+            type="button"
+            onClick={() => setSelectedIndex(null)}
+            className="absolute top-4 right-4 bg-white/15 hover:bg-white/30 active:bg-white/40 text-white p-3 rounded-full transition-colors"
+            aria-label="Close"
+          >
+            <span className="material-symbols-outlined text-2xl">close</span>
+          </button>
+
+          {/* Counter pill */}
+          {mediaItems.length > 1 && (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/60 text-white text-sm font-semibold px-4 py-2 rounded-full pointer-events-none select-none">
+              {selectedIndex + 1} / {mediaItems.filter((m) => m.media_type !== 'video').length + mediaItems.filter((m) => m.media_type === 'video').length}
+            </div>
+          )}
+
+          {/* Prev / Next — visible when multiple items */}
+          {mediaItems.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setSelectedIndex((p) => p !== null ? (p - 1 + mediaItems.length) % mediaItems.length : 0) }}
+                className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/15 hover:bg-white/30 active:bg-white/40 text-white p-3 rounded-full transition-colors"
+                aria-label="Previous photo"
+              >
+                <span className="material-symbols-outlined text-2xl">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setSelectedIndex((p) => p !== null ? (p + 1) % mediaItems.length : 0) }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/15 hover:bg-white/30 active:bg-white/40 text-white p-3 rounded-full transition-colors"
+                aria-label="Next photo"
+              >
+                <span className="material-symbols-outlined text-2xl">chevron_right</span>
+              </button>
+            </>
+          )}
+
+          {/* Swipe hint on mobile (shown only when multiple images) */}
+          {mediaItems.length > 1 && (
+            <p className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white/50 text-xs pointer-events-none select-none sm:hidden">
+              Swipe to browse
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }
