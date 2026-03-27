@@ -29,6 +29,42 @@ const STATUS_LABELS: Record<string, string> = {
   closed: 'Closed',
 }
 
+const CATEGORY_ICONS: Record<number, string> = {
+  1: 'construction',
+  2: 'delete',
+  3: 'shield',
+  4: 'park',
+  5: 'format_paint',
+}
+
+function timeAgo(dateStr: string): string {
+  const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000)
+  if (seconds < 60) return 'Just now'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.floor(hours / 24)
+  return `${days}d ago`
+}
+
+function statusToBadgeVariant(status: string, priority: string): 'urgent' | 'in-progress' | 'resolved' | 'reported' {
+  if (status === 'resolved' || status === 'closed') return 'resolved'
+  if (status === 'in_progress') return 'in-progress'
+  if (priority === 'emergency' || priority === 'high') return 'urgent'
+  return 'reported'
+}
+
+interface RecentIssue {
+  id: string
+  title: string
+  status: string
+  priority_level: string
+  category_id: number
+  impact_score: number
+  created_at: string
+}
+
 // Counter Animation Hook
 function useCounter(end: number, duration: number = 1500) {
   const [count, setCount] = useState(0)
@@ -58,34 +94,42 @@ export default function Dashboard() {
 
   const [categoryData, setCategoryData] = useState<{ category: string; count: number }[]>([])
   const [statusData, setStatusData] = useState<{ status: string; count: number }[]>([])
+  const [recentIssues, setRecentIssues] = useState<RecentIssue[]>([])
 
   useEffect(() => {
-    const fetchAnalytics = async () => {
+    const fetchData = async () => {
       const supabase = createClient()
-      const { data } = await supabase.from('issues').select('category_id, status')
-      if (!data) return
 
-      const catCounts: Record<number, number> = {}
-      const stCounts: Record<string, number> = {}
-      for (const issue of data) {
-        catCounts[issue.category_id] = (catCounts[issue.category_id] ?? 0) + 1
-        stCounts[issue.status] = (stCounts[issue.status] ?? 0) + 1
+      const { data } = await supabase.from('issues').select('category_id, status')
+      if (data) {
+        const catCounts: Record<number, number> = {}
+        const stCounts: Record<string, number> = {}
+        for (const issue of data) {
+          catCounts[issue.category_id] = (catCounts[issue.category_id] ?? 0) + 1
+          stCounts[issue.status] = (stCounts[issue.status] ?? 0) + 1
+        }
+        setCategoryData(
+          Object.entries(catCounts).map(([id, count]) => ({
+            category: CATEGORY_SHORT_NAMES[Number(id)] ?? 'Other',
+            count,
+          }))
+        )
+        setStatusData(
+          Object.entries(stCounts).map(([status, count]) => ({
+            status: STATUS_LABELS[status] ?? status,
+            count,
+          }))
+        )
       }
 
-      setCategoryData(
-        Object.entries(catCounts).map(([id, count]) => ({
-          category: CATEGORY_SHORT_NAMES[Number(id)] ?? 'Other',
-          count,
-        }))
-      )
-      setStatusData(
-        Object.entries(stCounts).map(([status, count]) => ({
-          status: STATUS_LABELS[status] ?? status,
-          count,
-        }))
-      )
+      const { data: recent } = await supabase
+        .from('issues')
+        .select('id, title, status, priority_level, category_id, impact_score, created_at')
+        .order('created_at', { ascending: false })
+        .limit(3)
+      if (recent) setRecentIssues(recent)
     }
-    fetchAnalytics()
+    fetchData()
   }, [])
 
   return (
@@ -276,61 +320,57 @@ export default function Dashboard() {
           </h2>
 
           <div className="space-y-4">
-            {[
-              {
-                title: 'Large pothole on Main Street',
-                location: 'Main St & 5th Ave',
-                date: '2 hours ago',
-                status: 'urgent' as const,
-                statusLabel: 'Urgent',
-                reports: 12,
-              },
-              {
-                title: 'Street light outage',
-                location: 'Park Avenue',
-                date: '4 hours ago',
-                status: 'in-progress' as const,
-                statusLabel: 'In Progress',
-                reports: 8,
-              },
-              {
-                title: 'Drainage issue near Park',
-                location: 'Central Park',
-                date: '1 day ago',
-                status: 'resolved' as const,
-                statusLabel: 'Resolved',
-                reports: 15,
-              },
-            ].map((issue, index) => (
-              <Card
-                key={index}
-                variant="bordered"
-                padding="lg"
-                className="flex items-start justify-between gap-4"
-              >
-                <div className="flex-1">
-                  <h3 className="text-title-sm font-bold text-on-surface mb-2">
-                    {issue.title}
-                  </h3>
-                  <div className="flex flex-col gap-1 mb-3">
-                    <p className="text-body-sm text-on-surface-variant">
-                      📍 {issue.location}
-                    </p>
-                    <p className="text-body-sm text-on-surface-variant">
-                      🕐 {issue.date}
-                    </p>
-                  </div>
-                  <p className="text-body-sm text-primary font-semibold">
-                    {issue.reports} people reported this
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-3">
-                  <Badge variant={issue.status} size="md">
-                    {issue.statusLabel}
-                  </Badge>
-                </div>
+            {recentIssues.length === 0 ? (
+              <Card variant="bordered" padding="lg" className="text-center">
+                <p className="text-on-surface-variant text-sm">No issues reported yet.</p>
               </Card>
-            ))}
+            ) : (
+              recentIssues.map((issue) => (
+                <Link key={issue.id} href={`/tracking/${issue.id}`}>
+                  <Card
+                    variant="bordered"
+                    padding="lg"
+                    className="flex items-start justify-between gap-4 hover:shadow-md transition-shadow cursor-pointer"
+                  >
+                    <div className="flex items-start gap-4 flex-1 min-w-0">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span className="material-symbols-outlined text-primary text-xl">
+                          {CATEGORY_ICONS[issue.category_id] ?? 'report'}
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-title-sm font-bold text-on-surface mb-1 truncate">
+                          {issue.title}
+                        </h3>
+                        <div className="flex items-center gap-3 mb-2">
+                          <p className="text-body-sm text-on-surface-variant">
+                            🕐 {timeAgo(issue.created_at)}
+                          </p>
+                          <span className="text-on-surface-variant">·</span>
+                          <p className="text-body-sm text-on-surface-variant">
+                            {CATEGORY_SHORT_NAMES[issue.category_id] ?? 'Other'}
+                          </p>
+                        </div>
+                        <p className="text-body-sm text-primary font-semibold">
+                          {issue.impact_score ?? 0} impact score
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex-shrink-0">
+                      <Badge variant={statusToBadgeVariant(issue.status, issue.priority_level)} size="md">
+                        {STATUS_LABELS[issue.status] ?? issue.status}
+                      </Badge>
+                    </div>
+                  </Card>
+                </Link>
+              ))
+            )}
+          </div>
+
+          <div className="text-center mt-8">
+            <Link href="/feed">
+              <Button variant="secondary" size="md">View All Issues</Button>
+            </Link>
           </div>
         </section>
       </main>

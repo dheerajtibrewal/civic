@@ -55,6 +55,7 @@ export default function ReportIssue() {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('Road Maintenance (Potholes, Signage)')
   const [description, setDescription] = useState('')
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'emergency'>('medium')
   const [isAnonymous, setIsAnonymous] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [uploadError, setUploadError] = useState('')
@@ -241,7 +242,7 @@ export default function ReportIssue() {
             category_id: CATEGORY_MAP[category] ?? 1,
             submitted_by: session.user.id,
             status: 'open',
-            priority_level: 'medium',
+            priority_level: priority,
             is_anonymous: isAnonymous,
             // POINT(longitude latitude) — PostGIS WKT format
             location: `SRID=4326;POINT(${coords[1]} ${coords[0]})`,
@@ -554,6 +555,36 @@ export default function ReportIssue() {
                         <option>Parks &amp; Recreation</option>
                         <option>Graffiti &amp; Vandalism</option>
                       </select>
+                    </div>
+
+                    {/* Priority Selector */}
+                    <div>
+                      <label className="block text-sm font-bold text-on-surface-variant mb-3 ml-1">
+                        Priority Level
+                      </label>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {([
+                          { value: 'low',       label: 'Low',       icon: 'arrow_downward', desc: 'Minor inconvenience',    active: 'bg-secondary text-white',         idle: 'bg-surface-container-low text-secondary border-2 border-transparent hover:border-secondary/40' },
+                          { value: 'medium',    label: 'Medium',    icon: 'remove',         desc: 'Needs attention',        active: 'bg-primary text-white',           idle: 'bg-surface-container-low text-primary border-2 border-transparent hover:border-primary/40' },
+                          { value: 'high',      label: 'High',      icon: 'arrow_upward',   desc: 'Urgent repair needed',   active: 'bg-tertiary text-white',          idle: 'bg-surface-container-low text-tertiary border-2 border-transparent hover:border-tertiary/40' },
+                          { value: 'emergency', label: 'Emergency', icon: 'warning',        desc: 'Immediate safety risk',  active: 'bg-error text-white',             idle: 'bg-surface-container-low text-error border-2 border-transparent hover:border-error/40' },
+                        ] as const).map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setPriority(opt.value)}
+                            className={`flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all text-center ${
+                              priority === opt.value ? opt.active : opt.idle
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-2xl">{opt.icon}</span>
+                            <span className="font-bold text-sm leading-none">{opt.label}</span>
+                            <span className={`text-xs leading-tight ${priority === opt.value ? 'opacity-80' : 'opacity-60'}`}>
+                              {opt.desc}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     {/* Description Textarea */}
