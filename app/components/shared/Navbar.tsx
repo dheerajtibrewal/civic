@@ -100,7 +100,8 @@ export const Navbar: React.FC = () => {
           {/* Notification Bell */}
           <div className="relative">
             <button
-              onClick={() => { setShowNotifications(!showNotifications); setShowUserMenu(false) }}
+              onTouchEnd={(e) => { e.preventDefault(); setShowNotifications(prev => !prev); setShowUserMenu(false) }}
+              onClick={() => { setShowNotifications(prev => !prev); setShowUserMenu(false) }}
               className="relative p-2 text-on-surface hover:bg-surface-container rounded-lg transition-colors"
             >
               <span className="material-symbols-outlined">notifications</span>
@@ -156,7 +157,8 @@ export const Navbar: React.FC = () => {
               {/* User Profile Menu */}
               <div className="relative hidden md:block">
                 <button
-                  onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false) }}
+                  onTouchEnd={(e) => { e.preventDefault(); setShowUserMenu(prev => !prev); setShowNotifications(false) }}
+                  onClick={() => { setShowUserMenu(prev => !prev); setShowNotifications(false) }}
                   className="flex items-center gap-2 px-2 py-2 text-on-surface hover:bg-surface-container rounded-lg transition-colors"
                 >
                   {user.user_metadata?.avatar_url && !avatarError ? (
@@ -202,8 +204,12 @@ export const Navbar: React.FC = () => {
           ) : null}
 
           {/* Hamburger — mobile only */}
+          {/* onTouchEnd + preventDefault: iOS Safari inside backdrop-filter eats first tap;
+              touchend fires before the synthetic click, so we handle it there and prevent
+              the click from double-firing. onClick handles desktop (no touch events). */}
           <button
-            onClick={() => setShowMobileMenu(!showMobileMenu)}
+            onTouchEnd={(e) => { e.preventDefault(); setShowMobileMenu(prev => !prev) }}
+            onClick={() => setShowMobileMenu(prev => !prev)}
             className="md:hidden p-2 text-on-surface hover:bg-surface-container rounded-lg transition-colors"
             aria-label="Toggle menu"
           >

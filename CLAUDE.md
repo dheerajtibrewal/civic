@@ -14,6 +14,7 @@
 | **Hosting** | Vercel (frontend) · Supabase (backend) |
 | **Design Theme** | "Civic Elegance — The Digital Town Hall" |
 | **Primary Color** | `#003364` Navy Blue |
+| **Surface Color** | `#f8f9fb` (used as explicit `background-color` on `html`/`body`) |
 | **Dev URL** | `localhost:3000` (`npm run dev`) |
 | **Production URL** | `https://civic-demo-ten.vercel.app` |
 | **GitHub Repo** | `https://github.com/dheerajtibrewal/civic` |
@@ -44,7 +45,7 @@
 | `/` | ✅ Working | Static stats + **Recharts analytics from real Supabase data** |
 | `/feed` | ✅ Working | **Real Supabase data** — Realtime + filters + upvote |
 | `/report` | ✅ Working | **Fully wired to Supabase** — map, submit saves to DB, redirects to tracking |
-| `/tracking/[id]` | ✅ Working | **Real Supabase data** — title, status, timeline, map |
+| `/tracking/[id]` | ✅ Working | **Real Supabase data** — title, status, timeline, map, evidence gallery |
 | `/my-reports` | ✅ Working | **Real Supabase data** (live) |
 | `/my-profile` | ✅ Working | **Real Supabase data** (live) |
 | `/auth/login` | ✅ Working | Supabase Auth |
@@ -114,6 +115,18 @@ reputation_score INT, issues_created INT,
 upvotes_received INT, created_at TIMESTAMPTZ
 ```
 
+### Key Columns — Media Table
+```
+id UUID, issue_id UUID → issues.id,
+report_id UUID → reports.id,
+media_type TEXT (image|video),
+file_url TEXT NOT NULL,       ← IMPORTANT: column is file_url, NOT url
+file_size INTEGER, mime_type TEXT,
+created_at TIMESTAMPTZ
+```
+> **Critical**: The column is `file_url`, not `url`. All inserts and selects must use `file_url`.
+> There is NO `uploaded_by` column on the `media` table — do not include it in inserts.
+
 ### Active Triggers
 - `on_auth_user_created` — creates `profiles` row on new user signup (fault-tolerant with `EXCEPTION WHEN OTHERS THEN`)
 - `upvote_impact_trigger` — updates `impact_score` when upvotes change
@@ -179,27 +192,19 @@ All marked `export const dynamic = 'force-dynamic'` to prevent static generation
 - **Navbar**: Glass morphism (`backdrop-filter: blur`)
 - **Text on primary buttons**: Always `text-white` (13.7:1 contrast — WCAG AAA)
 - **Active filter buttons**: Always `text-white`
+- **Page background**: `#f8f9fb` set as explicit hex on `html` and `body` (both inline style and CSS) — do not rely on CSS custom properties alone or a flash will occur on navigation
 - See `DESIGN_SYSTEM.md` for full token reference
 
 ---
 
-## What Still Needs Work (Next Priorities)
-
-1. **Connect `/feed` to real issues** ✅ Done — uses `useRealtimeIssues`, mock data removed
-2. **Connect `/tracking/[id]` to real issue data** ✅ Done — uses `useRealtimeIssue`, real title/status/timeline
-3. **File upload on `/report`** ✅ Done — uploads to `issue-media` Storage bucket after issue creation (run `notifications_and_storage.sql` in Supabase first)
-4. **Upvote functionality** ✅ Done — API route wired to `upvotes` table, IssueCard has optimistic toggle
-5. **Real-time updates** ✅ Done — `useRealtimeIssues` + `useRealtimeIssue` + `useNotifications` all subscribe via Supabase Realtime
-6. **Notification system** ✅ Done — DB triggers in `notifications_and_storage.sql` fire on INSERT/UPDATE of issues
+## What Still Needs Work
 
 ### Remaining / Future Work
 - **Admin panel** — no UI for departments to update issue status
 - **Pagination** — `/feed` loads 20 issues; no load-more from DB yet
 - **Ward names in feed** — issues show "Ward {id}" instead of real ward name (needs join)
 - **Smart Duplicate Detection** — listed on About page as a feature but NOT implemented; no AI/logic exists
-- ~~**Anonymous reporting**~~ — ✅ Done (Session 20)
 - **Smart auto-categorization** — About page says issues are "automatically routed to departments" but category is manually selected by user; no routing exists
-- ~~**Impact Analytics dashboard**~~ — ✅ Done (Session 20)
 
 ---
 
@@ -217,6 +222,9 @@ All marked `export const dynamic = 'force-dynamic'` to prevent static generation
 - Cron routes (`app/api/cron/`) must create Supabase client inside the handler function, not at module level
 - Text on navy/dark backgrounds must use `text-white`, never `text-on-primary`
 - Use `.maybeSingle()` for Supabase queries that may return 0 rows (`.single()` throws 406)
+- All page root divs must have `page-wrapper` class (prevents mobile horizontal scroll)
+- `media` table insert: use `file_url` (not `url`); do NOT include `uploaded_by` (column doesn't exist)
+- Background color must be set as literal `#f8f9fb` hex on `html`/`body` — not only as Tailwind class — to prevent navigation flash
 - Only add features explicitly requested — no scope creep
 
 ---
@@ -242,13 +250,25 @@ CRON_SECRET=
 
 ## Report Form — How Submission Works (`/report`)
 
-- **Step 1**: Upload photo/video — files are uploaded to Supabase Storage bucket `issue-media` after issue creation; record saved to `media` table (requires `notifications_and_storage.sql` run in Supabase)
-- **Step 2**: Interactive Leaflet map (OpenStreetMap, free) — auto-detects location via `navigator.geolocation`, click-to-pin, address search via Nominatim API
+- **Step 1**: Upload photo/video — tap anywhere on the upload zone or "Choose File" button; accepted types: `image/jpeg, image/png, video/mp4, image/*`; max 25MB; errors shown inline (no `alert()`)
+- **Step 2**: Interactive Leaflet map (OpenStreetMap, free) — auto-detects location via `navigator.geolocation` (15s timeout), click/tap-to-pin, address search via Nominatim API
 - **Step 3**: Title + Category + Description + **Anonymous toggle** → on submit, inserts into `issues` table with `is_anonymous` flag
-- **On submit**: checks auth → inserts row → uploads files → redirects to `/tracking/{newIssueId}?lat=...&lng=...`
+- **On submit**: checks auth → inserts row → uploads file to `issue-media` Storage bucket → inserts `media` row with `file_url` → redirects to `/tracking/{newIssueId}?lat=...&lng=...`
 - **Geometry**: coords passed as `SRID=4326;POINT(lng lat)` WKT (PostgREST accepts this for PostGIS columns)
 - **Category mapping** (`CATEGORY_MAP` in `report/page.tsx`): label string → `category_id` 1–5
 - **react-leaflet must stay at v4.x** — v5 requires React 19, this project uses React 18
+- **Mobile UX**: full-width submit button with spinner; back button available from step 2+; remove button on uploaded images always visible on mobile
+
+---
+
+## Tracking Page — How It Works (`/tracking/[id]`)
+
+- Fetches issue via `useRealtimeIssue` hook (real-time updates via Supabase Realtime)
+- **Response Timer**: initialised from `issue.created_at` — shows real elapsed time, not 0 on every load; ticks every second; format `HH:MM:SS` or `Xd HH:MM` for issues open >24h
+- **Map**: uses URL params `?lat=&lng=` (set on submit); fallback fetches coords via `get_issue_coords` RPC if navigated directly
+- **Evidence Gallery**: fetches `media` table (`file_url`, `media_type`) for the issue; shown as responsive 2–3-col grid; tap to open lightbox; lightbox supports swipe (mobile), keyboard arrows, prev/next buttons, `Esc` to close
+- **Timeline**: fetches `timeline_events`; falls back to default 4-step timeline based on `issue.status`
+- **Civic Pulse ring**: animated SVG progress ring based on issue status (open=10%, in_progress=55%, resolved/closed=100%)
 
 ---
 
@@ -256,10 +276,11 @@ CRON_SECRET=
 
 | File | Status | What it does |
 |------|--------|-------------|
-| `supabase/migrations/complete_migration.sql` | ✅ Executed | All tables, triggers, seed data |
+| `supabase/migrations/complete_migration.sql` | ✅ Executed | All tables, triggers, seed data, base RLS policies |
 | `supabase/migrations/fix_auth_trigger.sql` | ✅ Executed | Fault-tolerant auth trigger |
 | `supabase/migrations/notifications_and_storage.sql` | ⚠️ Run this | Storage bucket, RLS policies, notification triggers, `get_issue_coords` RPC |
 | `supabase/migrations/add_anonymous_flag.sql` | ⚠️ Run this | Adds `is_anonymous BOOLEAN DEFAULT false` to `issues` table |
+| `supabase/migrations/fix_media_rls.sql` | ⚠️ **Run this — blocks photo uploads** | Adds INSERT RLS policy on `media` table; without it all photo uploads return 403 Forbidden |
 
 Also run these RLS policies manually in SQL Editor (required for issue submission):
 ```sql
@@ -271,6 +292,8 @@ CREATE POLICY "Issues are publicly readable"
   ON public.issues FOR SELECT TO public
   USING (true);
 ```
+
+---
 
 ## Key Bug Fixes
 
@@ -285,19 +308,20 @@ CREATE POLICY "Issues are publicly readable"
 | Vercel build crash — "Invalid supabaseUrl" | `createBrowserClient` called at module level / during SSR prerender with empty env vars | Moved Supabase client init inside `useEffect` in `useAuth.ts`; added `||` fallback in `client.ts`; added `force-dynamic` to root layout |
 | Vercel build — `dynamic` name conflict | Pages using `import dynamic from 'next/dynamic'` AND `export const dynamic = 'force-dynamic'` clash | Renamed `next/dynamic` import to `nextDynamic` in affected pages |
 | Cron routes failing at build time | `createClient()` called at module level outside handler function | Moved `createClient()` inside the handler function body in both cron routes and `lib/escalation.ts` |
-| Horizontal page scroll on mobile (iPhone) | Feed page category filter used `-mx-2 px-2` negative margin hack; flex-col containers with `mx-auto` don't constrain child width on iOS Safari | Removed negative margin; added `.page-wrapper` CSS class with `overflow-x: hidden` applied to ALL page root divs; added `w-full min-w-0` to all `main` elements; `touch-action: manipulation` globally fixes hamburger 2-tap iOS bug |
-| Filter buttons not wrapping on mobile | Primary filter row used `flex flex-wrap` but no width constraint on container | Changed to `grid grid-cols-2 sm:flex sm:flex-wrap` — 2-column grid on mobile, wraps naturally |
-| Hamburger requires 2 taps on iOS | iOS Safari with `backdrop-filter: blur` on navbar eats first tap (hover state simulation) | Added `touch-action: manipulation` to all buttons and links globally in CSS |
-| Issue cards content clipped on mobile | `min-w-max` on upvote button and no `overflow-hidden` on card | Changed to `flex-shrink-0` on upvote button; added `overflow-hidden` to card link; `min-w-0` on flex row |
-| Media gallery 400 Bad Request | Media table column is `file_url` not `url`; insert also had non-existent `uploaded_by` column | Fixed select query to `file_url`, fixed insert to `file_url`, removed `uploaded_by` from insert |
-| Page transition white/black flash | `html` and `body` elements had no background before Tailwind CSS custom properties resolved; browser showed white between routes | Set `background-color: #f8f9fb` explicitly on `html`+`body` in globals.css AND as inline `style` on `html`/`body` in layout.tsx; added CSS View Transitions API (`@view-transition { navigation: auto }`) for smooth 160ms fade |
-| Response timer starts at 0 on every page load | `elapsed` state initialised to `0` and counted from 0 — no relation to actual issue age | Split into two effects: one sets initial elapsed from `issue.created_at` diff; second ticks every second. Removed `% 360000` cap. Now also shows `Xd HH:MM` format for issues open >24 h |
-| Tracking page horizontal scroll on mobile | Missing `page-wrapper` class on outer div | Added `page-wrapper` to `/tracking/[id]` return div |
-| Report page file upload broken on mobile (iOS) | Drag-drop area only had a "Browse Files" button with `onClick`; entire area was not tappable; `accept` used extensions not MIME types (less reliable on iOS) | Added `onClick` to the whole drag area to trigger file picker; changed `accept` to `image/jpeg,image/png,video/mp4,image/*` for full iOS camera support; added extension fallback in file type validation |
-| File remove button invisible on touch devices | `opacity-0 group-hover:opacity-100` — hover state never fires on mobile | Changed to `opacity-100 sm:opacity-0 sm:group-hover:opacity-100` — always visible on mobile, hover on desktop |
-| Report form submit button freezes on session failure | `isSubmitting` set to `true` before session check but not reset if `!session` path returns early | Added `setIsSubmitting(false)` before `router.push('/auth/login')` |
-| `alert()` calls break mobile UX | Native `alert()` dialogs on iOS block the JS thread and feel broken | Replaced both `alert()` calls in `handleFiles` with inline `uploadError` state shown below the upload zone |
-| Report step buttons crowded on small screens | Bottom nav row used `flex flex-col md:flex-row` with fixed `px-10 py-4` sizing | Refactored to full-width flex row on all screens; submit button fills remaining space; spinning indicator shown while submitting |
+| Horizontal page scroll on mobile (iPhone) | Feed page used negative margin hack; flex-col containers don't constrain child width on iOS Safari | Added `.page-wrapper` CSS class (`overflow-x: hidden`) to ALL page root divs; `w-full min-w-0` on all `main` elements |
+| Filter buttons not wrapping on mobile | Primary filter row used `flex flex-wrap` with no width constraint | Changed to `grid grid-cols-2 sm:flex sm:flex-wrap` |
+| Hamburger requires 2 taps on iOS | iOS Safari with `backdrop-filter: blur` eats first tap; `touch-action: manipulation` alone is not enough | Added `onTouchEnd={(e) => { e.preventDefault(); toggle() }}` + `onClick` as desktop fallback on all navbar toggle buttons (hamburger, notification bell, user menu). `preventDefault` in `onTouchEnd` suppresses the subsequent synthetic click so it doesn't double-fire. |
+| Issue cards content clipped on mobile | `min-w-max` on upvote button, no `overflow-hidden` on card | `flex-shrink-0` on upvote; `overflow-hidden` on card link; `min-w-0` on flex row |
+| Response timer starts at 0 on every load | `elapsed` initialised to `0`, no relation to actual issue age | Two effects: one sets initial elapsed from `issue.created_at` diff; second ticks. Removed `% 360000` cap. Shows `Xd HH:MM` for >24h issues |
+| Tracking page horizontal scroll on mobile | Missing `page-wrapper` class on outer div | Added `page-wrapper` class |
+| Page transition white/black flash | `html`/`body` had no background before CSS custom properties resolved | Set `background-color: #f8f9fb` as literal hex in globals.css AND as inline `style` in layout.tsx; added CSS View Transitions API for smooth 160ms fade |
+| Media 403 Forbidden on photo upload | No INSERT RLS policy on `media` table (only SELECT existed) | Created `fix_media_rls.sql` — must be run in Supabase SQL Editor |
+| Media 400 Bad Request on fetch | Query used column name `url`; actual column is `file_url` | Fixed select to `file_url`; fixed insert to `file_url`; removed non-existent `uploaded_by` from insert |
+| Report page file upload broken on mobile (iOS) | Drag-drop area only had a button, not tappable as a whole; `accept` used extensions not MIME types | Added `onClick` to entire drag zone; changed `accept` to `image/jpeg,image/png,video/mp4,image/*`; extension fallback in validation |
+| File remove button invisible on touch devices | `opacity-0 group-hover:opacity-100` — hover never fires on mobile | `opacity-100 sm:opacity-0 sm:group-hover:opacity-100` |
+| Report form submit freezes on session failure | `isSubmitting` set to `true` but not reset when `!session` returns early | Added `setIsSubmitting(false)` before redirect |
+| `alert()` calls break mobile UX | Native alert blocks JS thread on iOS | Replaced with inline `uploadError` state |
+| Report buttons crowded on small screens | Fixed `px-10 py-4` sizing, `flex-col md:flex-row` layout | Full-width submit with spinner; back button beside it |
 
 ---
 
@@ -309,17 +333,18 @@ CREATE POLICY "Issues are publicly readable"
 | Google OAuth | ✅ | Supabase Auth + OAuth |
 | Protected routes | ✅ | Next.js Middleware + cookies |
 | 3-step report form | ✅ | Next.js form + Supabase DB insert |
-| GPS auto-location | ✅ | Browser `navigator.geolocation` |
+| GPS auto-location | ✅ | Browser `navigator.geolocation` (15s timeout) |
 | Interactive map (report) | ✅ | Leaflet + react-leaflet v4 + OpenStreetMap |
 | Address search | ✅ | Nominatim API (free, no key) |
 | Reverse geocoding | ✅ | Nominatim API |
-| File upload | ✅ | Supabase Storage (`issue-media` bucket) |
+| File upload | ✅ | Supabase Storage (`issue-media` bucket) — requires `fix_media_rls.sql` in DB |
+| Evidence gallery on tracking page | ✅ | `media` table (`file_url` col); 2–3-col grid; lightbox with swipe/keyboard/prev-next |
 | Community feed | ✅ | Supabase DB + Realtime |
 | Feed filters + sort | ✅ | Client-side on live Supabase data |
 | Upvoting | ✅ | `upvotes` table + `/api/issues/[id]/upvote` |
 | Issue tracking page | ✅ | Supabase DB + `useRealtimeIssue` hook |
 | Map on tracking page | ✅ | Leaflet (readOnly) + `get_issue_coords` RPC |
-| Evidence media gallery | ✅ | Tracking page fetches `media` table; responsive 2–3-col grid; lightbox with swipe + keyboard nav + prev/next |
+| Response timer (real elapsed time) | ✅ | Initialised from `issue.created_at`; ticks live |
 | Real-time feed updates | ✅ | Supabase Realtime (postgres_changes INSERT) |
 | Real-time status updates | ✅ | Supabase Realtime (postgres_changes UPDATE) |
 | Notification bell | ✅ | Supabase DB + Realtime subscription |
@@ -329,20 +354,24 @@ CREATE POLICY "Issues are publicly readable"
 | Impact score | ✅ | `impact_score` column + `upvote_impact_trigger` |
 | Incident timeline | ✅ | `timeline_events` table + DB triggers |
 | Avatar fallback | ✅ | `onError` state → letter initial fallback |
-| Anonymous reporting | ✅ | `is_anonymous` column + toggle on Step 3 of report form; feed shows "Anonymous" badge |
-| Reporter name on feed cards | ✅ | `profiles!submitted_by(display_name)` join; shown unless `is_anonymous = true` |
-| Impact analytics dashboard | ✅ | Recharts BarCharts on `/` — live issues by category + status from Supabase |
+| Anonymous reporting | ✅ | `is_anonymous` column + toggle on Step 3; feed shows "Anonymous" badge |
+| Reporter name on feed cards | ✅ | `profiles!submitted_by(display_name)` join; hidden if `is_anonymous = true` |
+| Impact analytics dashboard | ✅ | Recharts BarCharts on `/` — live issues by category + status |
+| Smooth page transitions | ✅ | CSS View Transitions API (`@view-transition { navigation: auto }`) — 160ms fade |
+| Mobile-first UX | ✅ | `page-wrapper` overflow guard; `touch-action: manipulation`; responsive grids; inline errors |
 | Smart Duplicate Detection | ❌ | Not implemented — About page copy only |
 | Auto department routing | ❌ | Not implemented — manual category selection only |
 | Admin panel | ❌ | No UI for departments to update status |
 
 ---
 
-**Last Updated**: Session 27 — March 27, 2026
+**Last Updated**: Session 30 — March 27, 2026
 **Build Status**: ✅ Passing (0 errors)
 **Auth Status**: ✅ Email + Google OAuth fully working
 **Database Status**: ✅ Live — all tables, triggers, seed data in place
+**Media Uploads**: ⚠️ Requires `fix_media_rls.sql` to be run in Supabase SQL Editor to unblock 403 on INSERT
 **Report Form**: ✅ Fully wired — map + file upload + anonymous toggle + DB insert + redirect to tracking
+**Tracking Page**: ✅ Real elapsed timer + evidence gallery (lightbox) + map + timeline + status ring
 **Deployment**: ✅ Deployed to Vercel — `https://civic-demo-ten.vercel.app`
 **GitHub**: ✅ Public repo at `https://github.com/dheerajtibrewal/civic`
 **Vercel Notes**: NEXT_PUBLIC_ env vars must be set in Vercel dashboard AND a redeploy triggered after adding them. Supabase Auth redirect URLs must include the Vercel domain in Supabase → Authentication → URL Configuration.
